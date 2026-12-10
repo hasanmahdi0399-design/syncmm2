@@ -1,4 +1,4 @@
-// Sync MM2 — Vercel port (Milestone 1). State lives in Upstash Redis; a Redis lock serialises every write.
+// BloxRush — Vercel port (Milestone 1). State lives in Upstash Redis; a Redis lock serialises every write.
 const crypto=require('crypto');
 // ---- Roles ----
 // OWNER: full control (logs, same-IP alt accounts, admin passwords, webhooks, login-as, data repair).
@@ -80,285 +80,7 @@ const getAdminStore=async()=>{if(!ADMC||Date.now()-ADMT>=8000){let m={};try{cons
 const putAdminStore=async m=>{await R('SET','admins',JSON.stringify(m));ADMC=m;ADMT=Date.now();await syncAdmins()};
 const syncAdmins=async()=>{const m=await getAdminStore(),ids=[...new Set([...ADMIN_ENV,...Object.keys(m)])];ADMINS.length=0;ADMINS.push(...ids)};
 const banMsg=b=>'You are banned from this site'+(b&&b.reason?' — '+b.reason:'');
-const MM2_ITEMS=[
-['nikscythe','Nik\'s Scythe','knife','ancient',150000,'☠️'],
-['elderwood','Elderwood Scythe','knife','ancient',130,'🌿'],
-['logchopper','Log Chopper','knife','ancient',135,'🪓'],
-['hallowscythe','Hallowscythe','knife','ancient',115,'🎃'],
-['icebreaker','Icebreaker','knife','ancient',120,'🧊'],
-['batwing','Batwing','knife','ancient',65,'🦇'],
-['icewing','Ice Wing','knife','ancient',40,'❄️'],
-['chromacandleflame','Chroma Candleflame','knife','chroma',245,'🕯️'],
-['chromalightbringer','Chroma Lightbringer','gun','chroma',155,'✨'],
-['chromadarkbringer','Chroma Darkbringer','gun','chroma',155,'🌑'],
-['chromaluger','Chroma Luger','gun','chroma',125,'🔫'],
-['chromagemstone','Chroma Gemstone','knife','chroma',100,'💎'],
-['chromaheat','Chroma Heat','gun','chroma',115,'🔥'],
-['chromalaser','Chroma Laser','gun','chroma',120,'🔦'],
-['chromafang','Chroma Fang','knife','chroma',80,'🦷'],
-['chromatides','Chroma Tides','gun','chroma',75,'🌊'],
-['chromashark','Chroma Shark','gun','chroma',90,'🦈'],
-['chromadeathshard','Chroma Death Shard','knife','chroma',65,'💀'],
-['chromaslasher','Chroma Slasher','knife','chroma',70,'🗡️'],
-['seer','Chroma Seer','knife','chroma',55,'🔮'],
-['chromaboneblade','Chroma Boneblade','knife','chroma',55,'🦴'],
-['chromasaw','Chroma Saw','knife','chroma',50,'🪚'],
-['chromagingerblade','Chroma Gingerblade','knife','chroma',55,'🍪'],
-['chromatravelersgun','Chroma Traveler\'s Gun','gun','chroma',185000,'🌈'],
-['chromaevergun','Chroma Evergun','gun','chroma',69000,'🌈'],
-['chromaevergreen','Chroma Evergreen','gun','chroma',46000,'🌲'],
-['travelersgun','Traveler\'s Gun','gun','godly',5350,'🧭'],
-['evergun','Evergun','gun','godly',3450,'♾️'],
-['constellation','Constellation','gun','godly',3000,'🌌'],
-['evergreen','Evergreen','gun','godly',2575,'🌲'],
-['raygun','Raygun','gun','godly',1875,'👽'],
-['darkshot','Darkshot','gun','godly',1800,'🌑'],
-['alienbeam','Alienbeam','gun','godly',1825,'🛸'],
-['darksword','Darksword','knife','godly',1775,'⚔️'],
-['turkey','Turkey','knife','godly',1812,'🦃'],
-['vampiresgun','Vampire\'s Gun','gun','godly',1788,'🧛'],
-['blossom','Blossom','knife','godly',1370,'🌸'],
-['sakura','Sakura','knife','godly',1360,'🌸'],
-['sunrise','Sunrise','knife','godly',1075,'🌅'],
-['bauble','Bauble','gun','godly',675,'🎄'],
-['snowcannon','Snowcannon','gun','godly',675,'⛄'],
-['candleflame','Candleflame','knife','godly',130,'🕯️'],
-['sugar','Sugar','gun','godly',180,'🍬'],
-['candy','Candy','knife','godly',180,'🍭'],
-['elderwoodrevolver','Elderwood Revolver','gun','godly',145,'🌿'],
-['redluger','Red Luger','gun','godly',135,'🔫'],
-['eternalcane','Eternal Cane','knife','godly',133,'🦯'],
-['lugercane','Luger Cane','gun','godly',130,'🔫'],
-['eternal4','Eternal IV','knife','godly',128,'♾️'],
-['amerilaser','Amerilaser','gun','godly',100,'🇺🇸'],
-['gingerluger','Ginger Luger','gun','godly',125,'🍪'],
-['jinglegun','Jinglegun','gun','godly',125,'🔔'],
-['greenluger','Green Luger','gun','godly',85,'🔫'],
-['pixel','Pixel','gun','godly',120,'👾'],
-['oldglory','Old Glory','gun','godly',110,'🗽'],
-['blaster','Blaster','gun','godly',93,'🔫'],
-['virtual','Virtual','gun','godly',85,'🕹️'],
-['clockwork','Clockwork','gun','godly',93,'⚙️'],
-['eternal3','Eternal III','knife','godly',90,'♾️'],
-['xmas','Xmas','gun','godly',80,'🎄'],
-['iceblaster','Iceblaster','gun','godly',90,'🧊'],
-['eternal2','Eternal II','knife','godly',70,'♾️'],
-['hallowsedge','Hallow\'s Edge','knife','godly',83,'🎃'],
-['luger','Luger','gun','godly',80,'🔫'],
-['minty','Minty','gun','godly',60,'🍬'],
-['boneblade','Boneblade','knife','godly',70,'🦴'],
-['hallowgun','Hallowgun','gun','godly',65,'🎃'],
-['chill','Chill','gun','godly',50,'🧊'],
-['tides','Tides','gun','godly',67,'🌊'],
-['flames','Flames','gun','godly',65,'🔥'],
-['handsaw','Handsaw','knife','godly',35,'🪚'],
-['shark','Shark','gun','godly',63,'🦈'],
-['heat','Heat','gun','godly',60,'🔥'],
-['battleaxe2','Battle Axe II','knife','godly',58,'🪓'],
-['eternal','Eternal','knife','godly',55,'♾️'],
-['spider','Spider','knife','godly',50,'🕷️'],
-['pumpking','Pumpking','knife','godly',53,'🎃'],
-['laser','Laser','gun','godly',48,'🔦'],
-['lightbringer','Lightbringer','gun','godly',45,'✨'],
-['darkbringer','Darkbringer','gun','godly',45,'🌑'],
-['slasher','Slasher','knife','godly',43,'🗡️'],
-['fang','Fang','knife','godly',43,'🦷'],
-['deathshard','Death Shard','knife','godly',40,'💀'],
-['nightblade','Night Blade','knife','godly',40,'🌙'],
-['battleaxe','Battle Axe','knife','godly',38,'🪓'],
-['gingerblade','Gingerblade','knife','godly',38,'🍪'],
-['nebula','Nebula','knife','godly',38,'🌌'],
-['winteredge','Winter\'s Edge','knife','godly',35,'❄️'],
-['icedragon','Ice Dragon','knife','godly',35,'🐉'],
-['redseer','Red Seer','knife','godly',35,'🔮'],
-['blueseer','Blue Seer','knife','godly',35,'🔮'],
-['purpleseer','Purple Seer','knife','godly',35,'🔮'],
-['orangeseer','Orange Seer','knife','godly',35,'🔮'],
-['yellowseer','Yellow Seer','knife','godly',35,'🔮'],
-['gemstone','Gemstone','knife','godly',35,'💎'],
-['frostsaber','Frostsaber','knife','godly',32,'🧊'],
-['snowflake','Snowflake','knife','godly',32,'❄️'],
-['iceshard','Ice Shard','knife','godly',30,'🧊'],
-['saw','Saw','knife','godly',25,'🪚'],
-['hallowsblade','Hallow\'s Blade','knife','godly',25,'🎃'],
-['vampire','Vampire\'s Edge','knife','godly',25,'🧛'],
-['ghostblade','Ghost Blade','knife','godly',22,'👻'],
-['frostbite','Frostbite','knife','godly',20,'🧊'],
-['peppermint','Peppermint','knife','godly',13,'🍬'],
-['cookieblade','Cookieblade','knife','godly',13,'🍪'],
-['heartblade','Heartblade','knife','godly',13,'💖'],
-['eggblade','Eggblade','knife','godly',11,'🥚'],
-['prismatic','Prismatic','knife','godly',8,'🌈'],
-['bioblade','Bioblade','knife','godly',6,'☣️'],
-['icepiercer','Icepiercer','knife','godly',45,'🗡️'],
-['gingerscope','Gingerscope','gun','godly',90,'🍬'],
-['harvester','Harvester','knife','ancient',300,'⚔️'],
-['corrupt','Corrupt','knife','unique',220,'💀'],
-// ---- MM2 legendaries: values copied from supremevalues.com/mm2/legendaries. Tier 3 is priced in tokens; Tier 2 / Tier 1 are priced in T1 items (shown via the vt label, same as pets). ----
-['lattegun','Latte (Gun)','gun','legendary',140,'🔫'],
-['latteknife','Latte (Knife)','knife','legendary',140,'🗡️'],
-['spectralknife','Spectral (Knife)','knife','legendary',50,'🗡️'],
-['travelergun','Traveler (Gun)','gun','legendary',50,'🔫'],
-['auroragun','Aurora (Gun)','gun','legendary',45,'🔫'],
-['vampiregun','Vampire (Gun)','gun','legendary',45,'🔫'],
-['beach','Beach','knife','legendary',35,'🗡️'],
-['cottoncandy','Cotton Candy','knife','legendary',35,'🗡️'],
-['jd','JD','knife','legendary',28,'🗡️'],
-['bunnies','Bunnies','knife','legendary',15,'🗡️'],
-['arcticgun','Arctic (Gun)','gun','legendary',10,'🔫'],
-['golden','Golden','knife','legendary',10,'🗡️'],
-['shadow','Shadow','gun','legendary',10,'🔫'],
-['cavernknife','Cavern (Knife)','knife','legendary',7,'🗡️'],
-['broken','Broken','knife','legendary',7,'🗡️'],
-['emberknife','Emberknife','knife','legendary',5,'🗡️'],
-['icedriller','Icedriller','gun','legendary',5,'🔫'],
-['nightsky','Nightsky','gun','legendary',5,'🔫'],
-['ghostknife','Ghost (Knife)','knife','legendary',5,'🗡️'],
-['gingergun','Ginger (Gun)','gun','legendary',5,'🔫'],
-['redscratch','Red Scratch','knife','legendary',4,'🗡️'],
-['skulls','Skulls','knife','legendary',4,'🗡️'],
-['auroraknife','Aurora (Knife)','knife','legendary',3,'🗡️'],
-['spectralgun','Spectral (Gun)','gun','legendary',3,'🔫'],
-['travelerknife','Traveler (Knife)','knife','legendary',3,'🗡️'],
-['vampireknife','Vampire (Knife)','knife','legendary',3,'🗡️'],
-['witched','Witched','knife','legendary',3,'🗡️'],
-['blueelite','Blue Elite','knife','legendary',3,'🗡️'],
-['greenelite','Green Elite','knife','legendary',3,'🗡️'],
-['santasmagic','Santa\'s Magic','knife','legendary',3,'🗡️'],
-['santasspirit','Santa\'s Spirit','knife','legendary',3,'🗡️'],
-['energizedgun','Energized (Gun)','gun','legendary',2,'🔫'],
-['frostfadeknife','Frostfade (Knife)','knife','legendary',2,'🗡️'],
-['bluescratch','Blue Scratch','knife','legendary',2,'🗡️'],
-['ghostgun','Ghost (Gun)','gun','legendary',2,'🔫'],
-['chromaticknife','Chromatic (Knife)','knife','legendary',1,'🗡️'],
-['icecracker','Icecracker','knife','legendary',1,'🗡️'],
-['redfire','Red Fire','knife','legendary',1,'🗡️'],
-['caverngun','Cavern (Gun)','gun','legendary',1,'🔫'],
-['arcticknife','Arctic (Knife)','knife','legendary',1,'🗡️','x4 T1 Legendaries'],
-['chromaticgun','Chromatic (Gun)','gun','legendary',1,'🔫','x4 T1 Legendaries'],
-['cursedknife','Cursed (Knife)','knife','legendary',1,'🗡️','x4 T1 Legendaries'],
-['embergun','Embergun','gun','legendary',1,'🔫','x4 T1 Legendaries'],
-['emerald','Emerald','knife','legendary',1,'🗡️','x4 T1 Legendaries'],
-['energizedknife','Energized (Knife)','knife','legendary',1,'🗡️','x4 T1 Legendaries'],
-['frozengun','Frozen (Gun)','gun','legendary',1,'🔫','x4 T1 Legendaries'],
-['nightstar','Nightstar','knife','legendary',1,'🗡️','x4 T1 Legendaries'],
-['overseergun','Overseer (Gun)','gun','legendary',1,'🔫','x4 T1 Legendaries'],
-['predatorknife','Predator (Knife)','knife','legendary',1,'🗡️','x4 T1 Legendaries'],
-['ripperknife','Ripper (Knife)','knife','legendary',1,'🗡️','x4 T1 Legendaries'],
-['rupture','Rupture','gun','legendary',1,'🔫','x4 T1 Legendaries'],
-['treegun','Tree (Gun)','gun','legendary',1,'🔫','x4 T1 Legendaries'],
-['treeknife','Tree (Knife)','knife','legendary',1,'🗡️','x4 T1 Legendaries'],
-['web','Web','knife','legendary',1,'🗡️','x4 T1 Legendaries'],
-['greenfire','Green Fire','knife','legendary',1,'🗡️','x4 T1 Legendaries'],
-['aquariumgun','Aquarium (Gun)','gun','legendary',1,'🔫','x3 T1 Legendaries'],
-['cursedgun','Cursed (Gun)','gun','legendary',1,'🔫','x3 T1 Legendaries'],
-['frostfadegun','Frostfade (Gun)','gun','legendary',1,'🔫','x3 T1 Legendaries'],
-['frozenknife','Frozen (Knife)','knife','legendary',1,'🗡️','x3 T1 Legendaries'],
-['midnight','Midnight','knife','legendary',1,'🗡️','x3 T1 Legendaries'],
-['palmsgun','Palms (Gun)','gun','legendary',1,'🔫','x3 T1 Legendaries'],
-['sparkle','Sparkle','gun','legendary',1,'🔫','x3 T1 Legendaries'],
-['bubbles','Bubbles','knife','legendary',1,'🗡️','x2 T1 Legendaries'],
-['cupid','Cupid','knife','legendary',1,'🗡️','x2 T1 Legendaries'],
-['gingerknife','Ginger (Knife)','knife','legendary',1,'🗡️','x2 T1 Legendaries'],
-['rippergun','Ripper (Gun)','gun','legendary',1,'🔫','x2 T1 Legendaries'],
-['aquariumknife','Aquarium (Knife)','knife','legendary',1,'🗡️','x2 T1 Legendaries'],
-['palmsknife','Palms (Knife)','knife','legendary',1,'🗡️','x2 T1 Legendaries'],
-['overseerknife','Overseer (Knife)','knife','legendary',1,'🗡️','x4 T1 Rares'],
-['predatorgun','Predator (Gun)','gun','legendary',1,'🔫','x4 T1 Rares'],
-['rune','Rune','knife','legendary',1,'🗡️','x4 T1 Rares'],
-['universe','Universe','gun','legendary',1,'🔫','x4 T1 Rares'],
-['viper','Viper','gun','legendary',1,'🔫','x4 T1 Rares'],
-['fade','Fade','knife','legendary',1,'🗡️','x4 T1 Rares'],
-['fusion','Fusion','knife','legendary',1,'🗡️','x4 T1 Rares'],
-['plasmite','Plasmite','knife','legendary',1,'🗡️','x4 T1 Rares'],
-['shiny','Shiny','knife','legendary',1,'🗡️','x4 T1 Rares'],
-['splashknife','Splash (Knife)','knife','legendary',1,'🗡️','x4 T1 Rares'],
-['elite','Elite','knife','legendary',1,'🗡️','x3 T1 Rares'],
-['splashgun','Splash (Gun)','gun','legendary',1,'🔫','x3 T1 Rares'],
-// ---- MM2 pets: values copied from supremevalues.com/mm2/pets. Tier 1 pets are priced there in T1 items (e.g. 'x3 T1 Legendaries'), so they are worth 1 here and show that text.
-['pet_zombiedog','Zombie Dog','pet','pet',750,'🐾'],
-['pet_elf2019','Elf (2019)','pet','pet',625,'🐾'],
-['pet_bluepumpkin220','Blue Pumpkin','pet','pet',220,'🐾'],
-['pet_dogey','Dogey','pet','pet',150,'🐾'],
-['pet_redpumpkin120','Red Pumpkin','pet','pet',120,'🐾'],
-['pet_blackcat','Black Cat','pet','pet',75,'🐾'],
-['pet_greenpumpkin60','Green Pumpkin','pet','pet',60,'🐾'],
-['pet_piggy','Piggy','pet','pet',55,'🐾'],
-['pet_mrreindeer','Mr. Reindeer','pet','pet',50,'🐾'],
-['pet_pumpkin2017','Pumpkin (2017)','pet','pet',50,'🐾'],
-['pet_elf','Elf','pet','pet',25,'🐾'],
-['pet_redpumpkin20','Red Pumpkin','pet','pet',20,'🐾'],
-['pet_mrsnowman','Mr. Snowman','pet','pet',20,'🐾'],
-['pet_redpumpkin17','Red Pumpkin','pet','pet',17,'🐾'],
-['pet_skully','Skully','pet','pet',15,'🐾'],
-['pet_greenpumpkin12','Green Pumpkin','pet','pet',12,'🐾'],
-['pet_greenpumpkin10','Green Pumpkin','pet','pet',10,'🐾'],
-['pet_bluepumpkin7','Blue Pumpkin','pet','pet',7,'🐾'],
-['pet_lt3','<3','pet','pet',7,'🐾'],
-['pet_shadowpumpkin','Shadow Pumpkin','pet','pet',5,'🐾'],
-['pet_nobledragon','Nobledragon','pet','pet',5,'🐾'],
-['pet_snowbear','Snowbear','pet','pet',3,'🐾'],
-['pet_chilly','Chilly','pet','pet',3,'🐾'],
-['pet_eyeball','Eyeball','pet','pet',3,'🐾'],
-['pet_fairy','Fairy','pet','pet',3,'🐾'],
-['pet_greenpumpkin3','Green Pumpkin','pet','pet',3,'🐾'],
-['pet_jetstream','Jetstream','pet','pet',3,'🐾'],
-['pet_mechbug','Mechbug','pet','pet',3,'🐾'],
-['pet_overseereye','Overseer Eye','pet','pet',3,'🐾'],
-['pet_pengy','Pengy','pet','pet',3,'🐾'],
-['pet_purplepumpkin','Purple Pumpkin','pet','pet',3,'🐾'],
-['pet_redpumpkin3','Red Pumpkin','pet','pet',3,'🐾'],
-['pet_reindeer','Reindeer','pet','pet',3,'🐾'],
-['pet_rudolph','Rudolph','pet','pet',3,'🐾'],
-['pet_seahorsey','Seahorsey','pet','pet',3,'🐾'],
-['pet_tankie','Tankie','pet','pet',3,'🐾'],
-['pet_ufo','UFO','pet','pet',3,'🐾'],
-['pet_vampirebat','Vampire Bat','pet','pet',3,'🐾'],
-['pet_lilalien','Lil\' Alien','pet','pet',1,'🐾'],
-['pet_badger','Badger','pet','pet',1,'🐾'],
-['pet_bluepumpkin1','Blue Pumpkin','pet','pet',1,'🐾'],
-['pet_chromafirebat','Chroma Fire Bat','pet','pet',3,'🐾'],
-['pet_chromafirebear','Chroma Fire Bear','pet','pet',3,'🐾'],
-['pet_chromafirebunny','Chroma Fire Bunny','pet','pet',3,'🐾'],
-['pet_chromafirecat','Chroma Fire Cat','pet','pet',3,'🐾'],
-['pet_chromafiredog','Chroma Fire Dog','pet','pet',3,'🐾'],
-['pet_chromafirefox','Chroma Fire Fox','pet','pet',3,'🐾'],
-['pet_chromafirepig','Chroma Fire Pig','pet','pet',3,'🐾'],
-['pet_carrotbunny','Carrot Bunny','pet','pet',1,'🐾','x3 T1 Legendaries'],
-['pet_deathspeaker','Deathspeaker','pet','pet',1,'🐾','x3 T1 Legendaries'],
-['pet_electro','Electro','pet','pet',1,'🐾','x3 T1 Legendaries'],
-['pet_frostbird','Frostbird','pet','pet',1,'🐾','x3 T1 Legendaries'],
-['pet_icephoenix','Ice Phoenix','pet','pet',1,'🐾','x3 T1 Legendaries'],
-['pet_icey','Icey','pet','pet',1,'🐾','x3 T1 Legendaries'],
-['pet_phoenix','Phoenix','pet','pet',1,'🐾','x3 T1 Legendaries'],
-['pet_sammy','Sammy','pet','pet',1,'🐾','x3 T1 Legendaries'],
-['pet_skelly','Skelly','pet','pet',1,'🐾','x3 T1 Legendaries'],
-['pet_steambird','Steambird','pet','pet',1,'🐾','x3 T1 Legendaries'],
-['pet_traveller','Traveller','pet','pet',1,'🐾','x3 T1 Legendaries'],
-['pet_pumpkin2018','Pumpkin (2018)','pet','pet',1,'🐾','x2 T1 Legendaries'],
-['pet_firebat','Fire Bat','pet','pet',1,'🐾','x2 T1 Legendaries'],
-['pet_firebear','Fire Bear','pet','pet',1,'🐾','x2 T1 Legendaries'],
-['pet_firebunny','Fire Bunny','pet','pet',1,'🐾','x2 T1 Legendaries'],
-['pet_firecat','Fire Cat','pet','pet',1,'🐾','x2 T1 Legendaries'],
-['pet_firedog','Fire Dog','pet','pet',1,'🐾','x2 T1 Legendaries'],
-['pet_firefox','Fire Fox','pet','pet',1,'🐾','x2 T1 Legendaries'],
-['pet_firepig','Fire Pig','pet','pet',1,'🐾','x2 T1 Legendaries'],
-['pet_scarecrow','Scarecrow','pet','pet',1,'🐾','x1 T1 Legendary'],
-['pet_teddy','Teddy','pet','pet',1,'🐾','x1 T1 Legendary'],
-['pet_pumpkin2019','Pumpkin (2019)','pet','pet',1,'🐾','x3 T1 Uncommons'],
-['pet_bat','Bat','pet','pet',1,'🐾','x2 T1 Uncommons'],
-['pet_santadog','Santa Dog','pet','pet',1,'🐾','x1 T1 Uncommon'],
-['pet_elitey','Elitey','pet','pet',1,'🐾','x1 T1 Uncommon'],
-['pet_bear','Bear','pet','pet',1,'🐾','x3 T1 Commons'],
-['pet_fox','Fox','pet','pet',1,'🐾','x2 T1 Commons'],
-['pet_pig','Pig','pet','pet',1,'🐾','x2 T1 Commons'],
-['pet_pumpkin2020','Pumpkin (2020)','pet','pet',1,'🐾','x2 T1 Commons'],
-['pet_cat','Cat','pet','pet',1,'🐾','x1 T1 Common'],
-['pet_dog','Dog','pet','pet',1,'🐾','x1 T1 Common'],
-['pet_pumpkin2021','Pumpkin (2021)','pet','pet',1,'🐾','x1 T1 Common'],
-['pet1','Pet Cat','pet','pet',5,'🐱'],
-['pet2','Pet Dragon','pet','pet',70,'🐲']
-].map(([id,name,type,rarity,value,icon,vt])=>vt?{id,name,type,rarity,value,icon,vt}:{id,name,type,rarity,value,icon});
+const MM2_ITEMS=[];
 let ITEMS=MM2_ITEMS,I=Object.fromEntries(ITEMS.map(i=>[i.id,i]));
 // ---- Game modes: MM2 (tokens) and PS99 (gems). Each mode is its own world in Redis; Roblox logins/sessions are shared. ----
 let MODE='mm2',KEY='db',MINB=5,MAIN=null,PSTS=0;
@@ -488,7 +210,7 @@ const ulink=u=>`[${md(u.name)}](https://www.roblox.com/users/${u.id}/profile)`;
 const itl=(items,tk)=>[tk?`${fm(tk)} ${cur()}`:'',...Object.entries(items||{}).map(([k,q])=>`${q}× ${nm(k)}`)].filter(Boolean).join('\n')||'—';
 function hk(ch,e){if(!CH[ch])return;HQ.push([ch,{title:cut(e.title,256),description:cut(e.desc||'',3800),color:e.color??CH[ch][1],
  fields:(e.fields||[]).filter(f=>f&&f[1]!==''&&f[1]!=null).slice(0,25).map(([n,v,i])=>({name:cut(n,256),value:cut(v,1024),inline:!!i})),
- thumbnail:e.user&&e.user.avatar?{url:e.user.avatar}:undefined,footer:{text:`Sync ${MODE==='ps99'?'PS99':'MM2'} · ${CH[ch][0].replace(/^\S+\s/,'')}`},timestamp:new Date().toISOString()}])}
+ thumbnail:e.user&&e.user.avatar?{url:e.user.avatar}:undefined,footer:{text:`BloxRush · ${CH[ch][0].replace(/^\S+\s/,'')}`},timestamp:new Date().toISOString()}])}
 // Win/loss embed shared by the casino games
 const HR=(ch,u,t,bet,pay,x=[])=>hk(ch,{title:`${t} · ${pay>bet?'Win':pay===bet?'Push':'Loss'}`,color:pay>bet?0x22c55e:pay===bet?0x94a3b8:0xef4444,user:u,desc:ulink(u),
  fields:[['Bet',fm(bet)+' '+cur(),1],['Payout',fm(pay)+' '+cur(),1],['Profit',(pay>=bet?'+':'−')+fm(Math.abs(pay-bet))+' '+cur(),1],...x]});
@@ -497,7 +219,7 @@ const whUrl=(c,k)=>c[k]||process.env['WEBHOOK_'+k.toUpperCase()]||'';
 const whView=c=>Object.fromEntries(Object.entries(CH).map(([k,[n]])=>[k,{n,set:!!whUrl(c,k),src:c[k]?'site':whUrl(c,k)?'env':''}]));
 const whPost=async(url,body,t=1)=>{try{const r=await fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(3500)});
  if(r.status===429&&t){const j=await r.json().catch(()=>({}));await sleep(Math.min(2000,(j.retry_after||1)*1000));return whPost(url,body,0)}return r.ok}catch{return false}};
-const whBody=(c,embeds)=>({username:'Sync · '+CH[c][0].replace(/^\S+\s/,''),avatar_url:SITE?SITE+'/logo.png':undefined,allowed_mentions:{parse:[]},embeds});
+const whBody=(c,embeds)=>({username:'BloxRush · '+CH[c][0].replace(/^\S+\s/,''),avatar_url:SITE?SITE+'/logo.png':undefined,allowed_mentions:{parse:[]},embeds});
 async function flushHooks(){const q=HQ.splice(0);if(!q.length)return;const cfg=await whCfg(),by={};for(const[c,e]of q)(by[c]=by[c]||[]).push(e);
  await Promise.allSettled(Object.entries(by).map(async([c,es])=>{const url=whUrl(cfg,c);if(!url||!WHRE.test(url))return;for(let i=0;i<es.length;i+=10)await whPost(url,whBody(c,es.slice(i,i+10)))}))}
 const flag=c=>/^[A-Z]{2}$/.test(c||'')?String.fromCodePoint(...[...c].map(x=>127397+x.charCodeAt(0)))+' ':'';
@@ -564,7 +286,7 @@ function bjDealer(u,g){while(bjTot(g.d)<17)g.d.push(g.k.pop());const p=bjTot(g.p
 // ---- Coinflip (item vs item, resolved instantly when someone joins) ----
 const cfClean=items=>{const o={};for(const[k,q]of Object.entries(items||{})){if(!I[k])E('Bad item');o[k]=needInt(q)}return o};
 const cfTok=t=>{const n=amt(t);return n>0?n:0};
-// Resolve a coinflip: J = {user|null (null = SyncBot), items, tokens, value}. 3 coins, best of 3. 10% tax (tokens first, then cheapest items) -> shop.
+// Resolve a coinflip: J = {user|null (null = BloxRushBot), items, tokens, value}. 3 coins, best of 3. 10% tax (tokens first, then cheapest items) -> shop.
 function cfResolve(g,J){const cu=db.users[g.c.id],bot=!J.user,jSide=g.side==='heads'?'tails':'heads';
  const flips=[0,1,2].map(()=>crypto.randomInt(2)?'heads':'tails'),res=flips.filter(x=>x==='heads').length>=2?'heads':'tails',winC=res===g.side;
  const total=g.value+J.value,pot={};for(const it of[g.items,J.items])for(const[k,q]of Object.entries(it))add(pot,k,q);
@@ -573,13 +295,13 @@ function cfResolve(g,J){const cu=db.users[g.c.id],bot=!J.user,jSide=g.side==='he
  for(const k of units){if(tx+val(k)<=cap){tx+=val(k);add(pot,k,-1);add(db.shop,k,1)}else break}
  const wu=winC?cu:J.user;
  if(wu){Object.entries(pot).forEach(([k,q])=>add(wu.inv,k,q));wu.tokens+=ptok}else Object.entries(pot).forEach(([k,q])=>add(db.shop,k,q));
- cu.wagered+=g.value;cu.profit+=(winC?total-tx:0)-g.value;rec(cu,g.value,winC?total-tx:0,'coinflip',`#${g.id} vs ${bot?'SyncBot':J.user.name} · ${flips.join('/')} → ${res} · ${winC?'Won':'Lost'}`);if(J.user){J.user.wagered+=J.value;J.user.profit+=(winC?0:total-tx)-J.value;rec(J.user,J.value,winC?0:total-tx,'coinflip',`#${g.id} vs ${g.c.name} · ${flips.join('/')} → ${res} · ${winC?'Lost':'Won'}`)}
- const jn=bot?{id:'bot',name:'SyncBot',avatar:'/logo.png',bot:1}:{id:J.user.id,name:J.user.name,avatar:J.user.avatar},w=winC?{id:g.c.id,name:g.c.name,avatar:g.c.avatar}:jn;
+ cu.wagered+=g.value;cu.profit+=(winC?total-tx:0)-g.value;rec(cu,g.value,winC?total-tx:0,'coinflip',`#${g.id} vs ${bot?'BloxRushBot':J.user.name} · ${flips.join('/')} → ${res} · ${winC?'Won':'Lost'}`);if(J.user){J.user.wagered+=J.value;J.user.profit+=(winC?0:total-tx)-J.value;rec(J.user,J.value,winC?0:total-tx,'coinflip',`#${g.id} vs ${g.c.name} · ${flips.join('/')} → ${res} · ${winC?'Lost':'Won'}`)}
+ const jn=bot?{id:'bot',name:'BloxRushBot',avatar:'/logo.png',bot:1}:{id:J.user.id,name:J.user.name,avatar:J.user.avatar},w=winC?{id:g.c.id,name:g.c.name,avatar:g.c.avatar}:jn;
  db.cf.open=db.cf.open.filter(x=>x!==g);
  db.cf.recent.push({rid:db.cf.rid=(db.cf.rid||0)+1,id:g.id,c:g.c,j:jn,cSide:g.side,jSide,result:res,flips,winner:w,cItems:g.items,jItems:J.items,cTokens:g.tokens||0,jTokens:J.tokens,cValue:g.value,jValue:J.value,taxed:tx,won:total-tx,t:Date.now()});
  db.cf.recent=db.cf.recent.slice(-20);
  log(`🪙 Coinflip #${g.id}: ${w.name} won ${total-tx} value (${g.c.name} vs ${jn.name}, ${flips.join('/')})`);
- hk('coinflip',{title:`Coinflip #${g.id} · ${w.name} won`,color:0x22c55e,user:w,desc:`${md(g.c.name)} (${g.side}) vs ${md(jn.name)}${bot?' 🤖':''} (${jSide})\nFlips: ${flips.join(' · ')} → **${res}**`,fields:[['Pot',fm(total)+' '+cur(),1],['Tax',fm(tx)+' '+cur(),1],['Winner gets',fm(total-tx)+' '+cur(),1],[md(g.c.name)+' put in',itl(g.items,g.tokens),1],[md(jn.name)+' put in',J.user?itl(J.items,J.tokens):'Matched by SyncBot',1]]})}
+ hk('coinflip',{title:`Coinflip #${g.id} · ${w.name} won`,color:0x22c55e,user:w,desc:`${md(g.c.name)} (${g.side}) vs ${md(jn.name)}${bot?' 🤖':''} (${jSide})\nFlips: ${flips.join(' · ')} → **${res}**`,fields:[['Pot',fm(total)+' '+cur(),1],['Tax',fm(tx)+' '+cur(),1],['Winner gets',fm(total-tx)+' '+cur(),1],[md(g.c.name)+' put in',itl(g.items,g.tokens),1],[md(jn.name)+' put in',J.user?itl(J.items,J.tokens):'Matched by BloxRushBot',1]]})}
 const cfVal=items=>Object.entries(items).reduce((s,[k,q])=>s+val(k)*q,0);
 const cfRange=v=>[Math.ceil(v*.9),Math.floor(v*1.1)];
 // ---- Jackpot (resolved lazily by the next request after the timer ends) ----
@@ -602,26 +324,26 @@ function jpResolve(){
  hk('jackpot',{title:`Jackpot #${jp.id} · ${w[1].name} won`,color:0x22c55e,user:{avatar:w[1].avatar},desc:`${ulink({id:w[0],name:w[1].name})} took the pot`,fields:[['Pot',fm(total)+' '+cur(),1],['Tax',fm(s)+' '+cur(),1],['Winner gets',fm(got)+' '+cur(),1],['Players',P.map(([,p])=>`${md(p.name)} — ${fm(p.value)} (${(p.value/total*100).toFixed(1)}%)`).join('\n')]]})}
 const mult=(m,n)=>{let x=.97;for(let k=0;k<n;k++)x*=(25-k)/(25-m-k);return x};
 
-// ---- Colour Dice (token bet, red vs blue, each rolls a d6, higher wins, ties reroll; vs player or SyncBot) ----
+// ---- Colour Dice (token bet, red vs blue, each rolls a d6, higher wins, ties reroll; vs player or BloxRushBot) ----
 const CDL=['red','blue','green','yellow','purple','orange','pink','cyan'],cdc=c=>CDL.includes(c)?c:'red';
 const CDT=.05,cdDb=()=>db.cd||(db.cd={open:[],recent:[],id:0});
 function cdResolve(g,J,jcol){const D=cdDb(),cu=db.users[g.c.id],bot=!J.user,jc=CDL.includes(jcol)&&jcol!==g.col?jcol:CDL.filter(x=>x!==g.col)[crypto.randomInt(CDL.length-1)],rounds=[];let a,b;do{a=crypto.randomInt(1,7);b=crypto.randomInt(1,7);rounds.push([a,b])}while(a===b&&rounds.length<20);
  const winC=a>b,pot=g.bet*2,tx=Math.floor(pot*CDT),got=pot-tx;
  if(winC)cu.tokens+=got;else if(J.user)J.user.tokens+=got;
- cu.wagered+=g.bet;cu.profit+=(winC?got:0)-g.bet;rec(cu,g.bet,winC?got:0,'colordice',`#${g.id} vs ${bot?'SyncBot':J.user.name} · ${g.col} ${a} - ${b} ${jc} · ${winC?'Won':'Lost'}`);
+ cu.wagered+=g.bet;cu.profit+=(winC?got:0)-g.bet;rec(cu,g.bet,winC?got:0,'colordice',`#${g.id} vs ${bot?'BloxRushBot':J.user.name} · ${g.col} ${a} - ${b} ${jc} · ${winC?'Won':'Lost'}`);
  if(J.user){J.user.wagered+=g.bet;J.user.profit+=(winC?0:got)-g.bet;rec(J.user,g.bet,winC?0:got,'colordice',`#${g.id} vs ${g.c.name} · ${jc} ${b} - ${a} ${g.col} · ${winC?'Lost':'Won'}`)}
- const jn=bot?{id:'bot',name:'SyncBot',avatar:'/logo.png',bot:1}:{id:J.user.id,name:J.user.name,avatar:J.user.avatar},w=winC?{id:g.c.id,name:g.c.name,avatar:g.c.avatar}:jn;
+ const jn=bot?{id:'bot',name:'BloxRushBot',avatar:'/logo.png',bot:1}:{id:J.user.id,name:J.user.name,avatar:J.user.avatar},w=winC?{id:g.c.id,name:g.c.name,avatar:g.c.avatar}:jn;
  D.open=D.open.filter(x=>x!==g);const rc={id:g.id,c:g.c,j:jn,cCol:g.col,jCol:jc,rounds,a,b,winner:w,bet:g.bet,won:got,t:Date.now()};D.recent.push(rc);D.recent=D.recent.slice(-20);
  log(`🎲 Colour Dice #${g.id}: ${w.name} won ${got} (${g.c.name} ${a} vs ${b} ${jn.name})`);
  hk('colordice',{title:`Colour Dice #${g.id} · ${w.name} won`,color:0x22c55e,user:w,desc:`${md(g.c.name)} (${g.col}) vs ${md(jn.name)}${bot?' 🤖':''} (${jc})\\nRolls: ${rounds.map(r=>r.join('-')).join(' · ')}`,fields:[['Pot',fm(pot)+' '+cur(),1],['Tax',fm(tx)+' '+cur(),1],['Winner gets',fm(got)+' '+cur(),1]]});return rc}
-// ---- Rock Paper Scissors (vs player or SyncBot): the creator's move is stored server-side and never sent to clients until the game resolves. Ties refund both. 5% tax on decisive games. ----
+// ---- Rock Paper Scissors (vs player or BloxRushBot): the creator's move is stored server-side and never sent to clients until the game resolves. Ties refund both. 5% tax on decisive games. ----
 const RPM=['rock','paper','scissors'],RPT=.05,rpDb=()=>db.rp||(db.rp={open:[],recent:[],id:0});
 const rpWin=(a,b)=>a===b?0:(a+1)%3===b?2:1; // 0 tie, 1 first wins, 2 second wins
 function rpResolve(g,J,jm){const D=rpDb(),cu=db.users[g.c.id],bot=!J.user,cm=RPM.indexOf(g.m),jmi=bot?crypto.randomInt(3):RPM.indexOf(jm),res=rpWin(cm,jmi),pot=g.bet*2,tx=res?Math.floor(pot*RPT):0,got=pot-tx;
  const cp=res===1?got:res===0?g.bet:0,jp_=res===2?got:res===0?g.bet:0;cu.tokens+=cp;cu.wagered+=g.bet;cu.profit+=cp-g.bet;
- rec(cu,g.bet,cp,'rps',`#${g.id} vs ${bot?'SyncBot':J.user.name} · ${RPM[cm]} vs ${RPM[jmi]} · ${res===0?'Tie':res===1?'Won':'Lost'}`);
+ rec(cu,g.bet,cp,'rps',`#${g.id} vs ${bot?'BloxRushBot':J.user.name} · ${RPM[cm]} vs ${RPM[jmi]} · ${res===0?'Tie':res===1?'Won':'Lost'}`);
  if(J.user){J.user.tokens+=jp_;J.user.wagered+=g.bet;J.user.profit+=jp_-g.bet;rec(J.user,g.bet,jp_,'rps',`#${g.id} vs ${g.c.name} · ${RPM[jmi]} vs ${RPM[cm]} · ${res===0?'Tie':res===2?'Won':'Lost'}`)}
- const jn=bot?{id:'bot',name:'SyncBot',avatar:'/logo.png',bot:1}:{id:J.user.id,name:J.user.name,avatar:J.user.avatar},w=res===0?null:res===1?{id:g.c.id,name:g.c.name,avatar:g.c.avatar}:jn;
+ const jn=bot?{id:'bot',name:'BloxRushBot',avatar:'/logo.png',bot:1}:{id:J.user.id,name:J.user.name,avatar:J.user.avatar},w=res===0?null:res===1?{id:g.c.id,name:g.c.name,avatar:g.c.avatar}:jn;
  D.open=D.open.filter(x=>x!==g);const rc={id:g.id,c:g.c,j:jn,cm:RPM[cm],jm:RPM[jmi],res,winner:w,bet:g.bet,won:res?got:0,t:Date.now()};D.recent.push(rc);D.recent=D.recent.slice(-20);
  log(`✊ RPS #${g.id}: ${w?w.name+' won '+got:'tie'} (${g.c.name} ${RPM[cm]} vs ${RPM[jmi]} ${jn.name})`);
  hk('rps',{title:`RPS #${g.id} · ${w?w.name+' won':'Tie'}`,color:w?0x22c55e:0x94a3b8,user:w||g.c,desc:`${md(g.c.name)} (${RPM[cm]}) vs ${md(jn.name)}${bot?' 🤖':''} (${RPM[jmi]})`,fields:[['Pot',fm(pot)+' '+cur(),1],['Tax',fm(tx)+' '+cur(),1],['Winner gets',w?fm(got)+' '+cur():'Refunded',1]]});return rc}
@@ -663,7 +385,7 @@ function twCash(u){const g=u.tw,pay=Math.floor(g.bet*twMult(g.d,g.picks.length))
 async function start(b){
  const d=await rj('https://users.roblox.com/v1/usernames/users',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({usernames:[String(b.username||'').trim()],excludeBannedUsers:true})});
  const p=d.data[0];if(!p)E('Roblox user not found');
- const w=()=>WORDS[crypto.randomInt(WORDS.length)],tok=crypto.randomBytes(16).toString('hex'),code=`Sync ${b.gm==='ps99'?'PS99':'MM2'} - ${w()} ${w()} ${w()}`;
+ const w=()=>WORDS[crypto.randomInt(WORDS.length)],tok=crypto.randomBytes(16).toString('hex'),code=`BloxRush - ${w()} ${w()} ${w()}`;
  await R('SET','p:'+tok,JSON.stringify({id:String(p.id),name:p.name,code}),'EX',600);
  return{tok,code,name:p.name,exp:Date.now()+600000}}
 async function check(b,H,req){
@@ -711,7 +433,7 @@ function cbPool(c){
 const cbPull=pool=>{const r=crypto.randomInt(1e9)/1e9;let s=0;for(const x of pool.items){s+=x.p;if(r<s)return x}return pool.items[pool.items.length-1]};
 const cbPub=g=>({id:g.id,c:g.c,rounds:g.rounds,mode:g.mode,size:g.size,cost:g.cost,players:g.players.map(p=>({id:p.id,name:p.name,avatar:p.avatar,bot:!!p.bot})),t:g.t,...(g.res?{res:g.res}:{})});
 const cbView=()=>{const D=cbDb();return{open:D.open.map(cbPub),recent:D.recent.slice(-10)}};
-const cbBots=g=>{let n=g.players.filter(p=>p.bot).length;while(g.players.length<g.size)g.players.push({id:'bot'+(++n),name:'SyncBot'+(n>1?' '+n:''),avatar:'',bot:1})};
+const cbBots=g=>{let n=g.players.filter(p=>p.bot).length;while(g.players.length<g.size)g.players.push({id:'bot'+(++n),name:'BloxRushBot'+(n>1?' '+n:''),avatar:'',bot:1})};
 function cbRefund(g){for(const p of g.players)if(!p.bot&&db.users[p.id])db.users[p.id].tokens+=g.cost;cbDb().open=cbDb().open.filter(x=>x!==g)}
 function cbResolve(g){
  const cs=Object.fromEntries(CBC().map(c=>[c.id,c])),pulls=g.players.map(()=>[]);
@@ -732,6 +454,7 @@ async function handle(a,b,sid,H){
   u=db.users[uid0]||(db.users[uid0]={id:uid0,name:mu.name,avatar:mu.avatar,tokens:0,inv:{},wagered:0,profit:0,mines:null,lastSeen:Date.now()});
   u.name=mu.name;u.avatar=mu.avatar;if(mu.dev)u.dev=mu.dev}
  if(u&&a!=='logout'&&a!=='admreturn'&&!(b.asid&&ADMINS.includes(db.sessions[b.asid]))){const bh=banHit(await getBans(),u.id,CURDEV);if(bh){if(a==='state')return{banned:{reason:bh.reason||''}};E('You are banned from this site')}}
+ if(/^(jp(join|leave)$|cb|tw|cx|upgrade$|cd|plinko$|dice$|rp|rl|stonks)/.test(a))E('This game mode was removed');
  if(a==='state'){
   if(!u)return{guest:true};const admin=ADMINS.includes(u.id),m=u.mines,now=Date.now(),WC=isOwner(u.id)?await whCfg():{},STR=await getStreamers(),DC=await dcGet(u.id);
   const online=Object.values(db.users).filter(x=>now-(x.lastSeen||0)<ONL).map(x=>({id:x.id,name:x.name,avatar:x.avatar}));
@@ -841,7 +564,7 @@ async function handle(a,b,sid,H){
  if(a==='cfjoin'){const g=db.cf.open.find(x=>x.id===+b.id)||E('Game already taken');if(g.c.id===u.id)E('Cannot join your own game');
   const items=cfClean(b.items),tk=cfTok(b.tokens),jv=cfVal(items)+tk,[lo,hi]=cfRange(g.value);if(!jv)E('Select items or tokens');if(jv<lo||jv>hi)E(`Your offer must be worth ${lo}-${hi}`);
   if(u.tokens<tk)E('Not enough '+cur());take(items);u.tokens-=tk;cfResolve(g,{user:u,items,tokens:tk,value:jv});return{ok:1,id:g.id}}
- if(a==='cfbot'){const g=db.cf.open.find(x=>x.id===+b.id)||E('Game already taken');if(g.c.id!==u.id)E('Only the creator can call SyncBot');
+ if(a==='cfbot'){const g=db.cf.open.find(x=>x.id===+b.id)||E('Game already taken');if(g.c.id!==u.id)E('Only the creator can call BloxRushBot');
   cfResolve(g,{user:null,items:{},tokens:g.value,value:g.value});return{ok:1,id:g.id}}
  if(a==='minesstart'){if(u.mines)E('Game in progress');const bet=needInt(b.bet),m=needInt(b.m);if(m<1||m>24)E('Pick 1-24 mines');if(bet<MINB)E('Minimum bet is '+fm(MINB));if(u.tokens<bet)E('Not enough '+(MODE==='ps99'?'gems':'tokens'));
   u.tokens-=bet;const mines=[];while(mines.length<m){const x=crypto.randomInt(25);if(!mines.includes(x))mines.push(x)}
@@ -919,7 +642,7 @@ async function handle(a,b,sid,H){
   hk('colordice',{title:`Colour Dice #${D.id} posted`,color:0x94a3b8,user:u,desc:`${ulink(u)} picked **${col}**`,fields:[['Bet',fm(bet)+' '+cur(),1]]});return{ok:1,id:D.id}}
  if(a==='cdcancel'){const D=cdDb(),g=D.open.find(x=>x.id===+b.id)||E('Game not found');if(g.c.id!==u.id)E('Not your game');u.tokens+=g.bet;D.open=D.open.filter(x=>x!==g);return{ok:1}}
  if(a==='cdjoin'){const D=cdDb(),g=D.open.find(x=>x.id===+b.id)||E('Game already taken');if(g.c.id===u.id)E('Cannot join your own game');if(u.tokens<g.bet)E('Not enough '+cur());u.tokens-=g.bet;return{ok:1,r:cdResolve(g,{user:u},b.jcol)}}
- if(a==='cdbot'){const D=cdDb(),g=D.open.find(x=>x.id===+b.id)||E('Game already taken');if(g.c.id!==u.id)E('Only the creator can call SyncBot');return{ok:1,r:cdResolve(g,{user:null},b.jcol)}}
+ if(a==='cdbot'){const D=cdDb(),g=D.open.find(x=>x.id===+b.id)||E('Game already taken');if(g.c.id!==u.id)E('Only the creator can call BloxRushBot');return{ok:1,r:cdResolve(g,{user:null},b.jcol)}}
  if(a==='cdbotplay'){const D=cdDb(),bet=needInt(b.bet),col=cdc(b.col);if(bet<MINB)E('Minimum bet is '+fm(MINB));if(u.tokens<bet)E('Not enough '+cur());u.tokens-=bet;const g={id:++D.id,c:{id:u.id,name:u.name,avatar:u.avatar},col,bet,t:Date.now()};D.open.push(g);return{ok:1,r:cdResolve(g,{user:null},b.jcol)}}
  if(a==='plinko'){const bet=needInt(b.bet),rows=PLR.includes(+b.rows)?+b.rows:E('Pick 8, 12 or 16 rows'),risk=PLK.includes(b.risk)?b.risk:E('Pick a risk level');if(bet<MINB)E('Minimum bet is '+fm(MINB));if(u.tokens<bet)E('Not enough '+cur());
   const path=[];let k=0;for(let i=0;i<rows;i++){const r=crypto.randomInt(2);path.push(r);k+=r}
@@ -934,7 +657,7 @@ async function handle(a,b,sid,H){
   hk('rps',{title:`RPS #${D.id} posted`,color:0x94a3b8,user:u,desc:ulink(u),fields:[['Bet',fm(bet)+' '+cur(),1]]});return{ok:1,id:D.id}}
  if(a==='rpcancel'){const D=rpDb(),g=D.open.find(x=>x.id===+b.id)||E('Game not found');if(g.c.id!==u.id)E('Not your game');u.tokens+=g.bet;D.open=D.open.filter(x=>x!==g);return{ok:1}}
  if(a==='rpjoin'){const D=rpDb(),jm=RPM.includes(b.move)?b.move:E('Pick rock, paper or scissors'),g=D.open.find(x=>x.id===+b.id)||E('Game already taken');if(g.c.id===u.id)E('Cannot join your own game');if(u.tokens<g.bet)E('Not enough '+cur());u.tokens-=g.bet;return{ok:1,r:rpResolve(g,{user:u},jm)}}
- if(a==='rpbot'){const D=rpDb(),g=D.open.find(x=>x.id===+b.id)||E('Game already taken');if(g.c.id!==u.id)E('Only the creator can call SyncBot');return{ok:1,r:rpResolve(g,{user:null})}}
+ if(a==='rpbot'){const D=rpDb(),g=D.open.find(x=>x.id===+b.id)||E('Game already taken');if(g.c.id!==u.id)E('Only the creator can call BloxRushBot');return{ok:1,r:rpResolve(g,{user:null})}}
  if(a==='rpbotplay'){const D=rpDb(),bet=needInt(b.bet),m=RPM.includes(b.move)?b.move:E('Pick rock, paper or scissors');if(bet<MINB)E('Minimum bet is '+fm(MINB));if(u.tokens<bet)E('Not enough '+cur());u.tokens-=bet;const g={id:++D.id,c:{id:u.id,name:u.name,avatar:u.avatar},m,bet,t:Date.now()};D.open.push(g);return{ok:1,r:rpResolve(g,{user:null})}}
  if(a==='rlspin'){const bet=needInt(b.bet),k=String(b.kind||''),t=RT[k]||E('Bad bet'),pk=k==='num'?needInt(b.pick,0):0;if(k==='num'&&pk>36)E('Pick 0-36');if(bet<MINB)E('Minimum bet is '+fm(MINB));if(u.tokens<bet)E('Not enough '+cur());
   const n=crypto.randomInt(37),col=n===0?'green':RRED.includes(n)?'red':'black',win=t[1](n,pk),pay=win?bet*t[0]:0;u.tokens+=pay-bet;u.wagered+=bet;u.profit+=pay-bet;rec(u,bet,pay,'roulette',`${k==='num'?'#'+pk:k} · landed ${n} ${col} · ${win?'Won':'Lost'}`);
@@ -1056,7 +779,7 @@ module.exports=(req,res)=>exclusive(()=>run(req,res));
 const run=async(req,res)=>{
  const a=req.query.a,b=(req.body&&typeof req.body==='object')?req.body:{},H={};HQ.length=0;{const h=req.headers['x-forwarded-host']||req.headers.host;SITE=h?'https://'+h:''}
  CURDEV=hashDev(getIp(req));FR=!!b.fr;
- setMode(['start','check','pwlogin','logout','admlogin','admreturn','admkick'].includes(a)?'mm2':b.gm);
+ setMode(['start','check','pwlogin','logout','admlogin','admreturn','admkick'].includes(a)?'mm2':'ps99');
  const ck=Object.fromEntries((req.headers.cookie||'').split('; ').map(c=>c.split('='))),sid=ck.sid;b.asid=ck.asid||'';let out;
  if(a==='dcback')return dcBack(req,res,sid);
  try{
