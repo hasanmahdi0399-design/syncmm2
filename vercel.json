@@ -1,1 +1,1 @@
-{"rewrites":[{"source":"/api/:a","destination":"/api/index.js?a=:a"},{"source":"/((?!api/|.*\\..*).*)","destination":"/index.html"}]}
+{"rewrites":[{"source":"/api/:a","destination":"/api/index.js?a=:a"},{"source":"/((?!api/|.*\\..*).*)","destination":"/index.html"}],"headers":[{"source":"/(.*)\\.(png|jpg|webp|svg)","headers":[{"key":"Cache-Control","value":"public, max-age=604800"}]}]}
