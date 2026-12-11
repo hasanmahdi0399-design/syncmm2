@@ -13,7 +13,7 @@ const ADMINS=[...ADMIN_ENV]; // live list = env/owners + admins the Owner added 
 const isOwner=id=>OWNERS.includes(String(id));
 // Actions only an Owner may run (everything else starting with "adm" is open to admins).
 const OWNER_ONLY=new Set(['admaddadmin','admdeladmin','admstreamer','admstreamerdel','admpwset','admpwdel','admwh','admwhtest','admrepair','admlogin','admkick','admwlsys']);
-// ---- IP bans: Redis key 'ipbans' (shared by MM2 and PS99) = {playerId:{uid,name,avatar,dev,reason,by,byName,t,adm}}.
+// ---- IP bans: Redis key 'ipbans' = {playerId:{uid,name,avatar,dev,reason,by,byName,t,adm}}.
 // A ban blocks that account AND every non-staff account/visitor on the same IP. Owners can never be banned.
 // Admins can only be banned/unbanned by an Owner. Staff are exempt from IP matching, so sharing an IP with a banned player never locks them out.
 let BANC=null,BANT=0,CURDEV='';
@@ -23,16 +23,16 @@ const getBans=async()=>{if(BANC&&Date.now()-BANT<8000)return BANC;let m={};try{c
 const putBans=async m=>{await R('SET','ipbans',JSON.stringify(m));BANC=m;BANT=Date.now()};
 const banHit=(bans,uid,dev)=>{uid=uid?String(uid):'';if(uid&&isOwner(uid))return null;return(uid&&bans[uid])||(dev&&!(uid&&ADMINS.includes(uid))&&Object.values(bans).find(x=>x.dev&&x.dev===dev))||null};
 // ---- Streamers: Redis 'streamers' = {id:{id,name,t,by}} (+ STREAMER_IDS env, comma separated). Owner adds/removes them in the admin panel.
-// Streamers get a Streamer page: currency-only codes (gems on PS99 / tokens on MM2, never items), claim limit required, only their own codes.
+// Streamers get a Streamer page: currency-only codes (gems, never items), claim limit required, only their own codes.
 const STR_ENV=idList(process.env.STREAMER_IDS);let STRC=null,STRT=0;
 const getStreamers=async()=>{if(!STRC||Date.now()-STRT>=8000){let m={};try{const r=await R('GET','streamers');m=r?JSON.parse(r):{}}catch{}STRC=m;STRT=Date.now()}const o={...STRC};for(const id of STR_ENV)o[id]={...(o[id]||{id,name:''}),env:true};return o};
 const putStreamers=async m=>{const c={};for(const[k,v]of Object.entries(m))if(!v.env)c[k]=v;await R('SET','streamers',JSON.stringify(c));STRC=c;STRT=Date.now()};
 
 // ---- Discord linking (OAuth2 'identify' scope, so the link is verified, never typed in). Needs env vars DISCORD_CLIENT_ID + DISCORD_CLIENT_SECRET,
 // and this redirect URI added in the Discord developer portal (OAuth2 > Redirects): https://YOUR-SITE/api/dcback  (or set DISCORD_REDIRECT_URI to override).
-// Redis hash 'dclinks' = {robloxId: JSON{id,name,user,avatar,t}}, hash 'dcby' = {discordId: robloxId} (one Discord account per player). Shared by MM2 and PS99.
+// Redis hash 'dclinks' = {robloxId: JSON{id,name,user,avatar,t}}, hash 'dcby' = {discordId: robloxId} (one Discord account per player).
 const dcOn=()=>!!(process.env.DISCORD_CLIENT_ID&&process.env.DISCORD_CLIENT_SECRET);
-const dcSecret=()=>process.env.DISCORD_CLIENT_SECRET||process.env.DEVICE_SALT||'syncmm2-default-salt-change-me';
+const dcSecret=()=>process.env.DISCORD_CLIENT_SECRET||process.env.DEVICE_SALT||'bloxrush-default-salt-change-me';
 const dcRedirect=()=>process.env.DISCORD_REDIRECT_URI||SITE+'/api/dcback';
 const dcGet=async id=>{try{const r=await R('HGET','dclinks',String(id));return r?JSON.parse(r):null}catch{return null}};
 const dcSign=p=>{const d=Buffer.from(JSON.stringify(p)).toString('base64url');return d+'.'+crypto.createHmac('sha256',dcSecret()).update(d).digest('base64url')};
@@ -42,17 +42,22 @@ const dcAvatar=u=>u.avatar?`https://cdn.discordapp.com/avatars/${u.id}/${u.avata
 // ---- Wager lock (PS99): gems from redeemed codes must be wagered at 90% before ANY withdrawal. u.wl={base:wagered at redeem,req:total still required}.
 // Remaining = req - (wagered - base). Stacks if the player redeems several codes. Counts every game via u.wagered, so no game code needs touching.
 const WAGER_LOCK=0.9;
-// ---- Site config (Redis 'sitecfg', shared by MM2 + PS99): wlOff = Owner switched the whole wager-lock system off; minGemWd = minimum gem withdrawal (PS99, set by admins). ----
+// ---- Site config (Redis 'sitecfg'): wlOff = Owner switched the whole wager-lock system off; minGemWd = minimum gem withdrawal (PS99, set by admins). ----
 let CFGC={wlOff:0,minGemWd:0},CFGT=0;
 const loadCfg=async()=>{if(Date.now()-CFGT>=5000){try{const r=await R('GET','sitecfg');CFGC={wlOff:0,minGemWd:0,...(r?JSON.parse(r):{})}}catch{}CFGT=Date.now()}return CFGC};
 const putCfg=async c=>{await R('SET','sitecfg',JSON.stringify(c));CFGC=c;CFGT=Date.now()};
 const wlOn=()=>!CFGC.wlOff;
 // A code is wager-locked when the master switch is on AND the code is flagged (codes made before the flag existed keep the old rule: locked on PS99 only).
 const codeLocked=c=>wlOn()&&(c.wl===undefined?MODE==='ps99':!!c.wl);
-const wlAdd=(u,n)=>{if(!wlOn())return;u.wl={base:u.wagered||0,req:wlLeft(u)+Math.ceil(n*WAGER_LOCK)}}; // adds n to the lock at 90%, stacks with whatever is already locked. No-op while the Owner has the system off.
+// ---- BloxRush PLUS: subscription bought with the site currency. Admin sets price / days / daily bonus (db.plus, per mode). u.plus = expiry timestamp.
+// Perks: 5% coinflip tax (instead of 10%), +0.3% rakeback, wager locks only 70% (not 90%), 6 open coinflips (not 3), daily bonus claim, PLUS badge.
+const PLUS_RB=0.003,PLUS_LOCK=0.7,PLUS_TAX=0.05;
+const plusAct=u=>!!(u&&u.plus&&u.plus>Date.now());
+const plusCfg=()=>({on:1,price:MODE==='ps99'?1e9:100,days:30,daily:MODE==='ps99'?10e6:1,...((db&&db.plus)||{})});
+const wlAdd=(u,n)=>{if(!wlOn())return;u.wl={base:u.wagered||0,req:wlLeft(u)+Math.ceil(n*(plusAct(u)?PLUS_LOCK:WAGER_LOCK))}}; // adds n to the lock at 90%, stacks with whatever is already locked. No-op while the Owner has the system off.
 const wlLeft=u=>{if(!wlOn())return 0;const l=u&&u.wl;if(!l)return 0;return Math.max(0,Math.ceil(l.req-Math.max(0,(u.wagered||0)-l.base)))};
 // Chat/profile tag: owner > admin > streamer
-const roleOf=(id,STR)=>isOwner(id)?'owner':ADMINS.includes(String(id))?'admin':(STR&&STR[id])?'streamer':'';
+const roleOf=(id,STR)=>isOwner(id)?'owner':ADMINS.includes(String(id))?'admin':(STR&&STR[id])?'streamer':(typeof db!=='undefined'&&db&&db.users&&plusAct(db.users[id]))?'plus':'';
 // GET /api/dcback?code=..&state=.. — Discord sends the player back here after they approve.
 const dcBack=async(req,res,sid)=>{
  const back=(ok,m)=>{res.setHeader('Cache-Control','no-store');res.statusCode=302;res.setHeader('Location','/settings?discord='+(ok?'ok':'err')+(m?'&m='+encodeURIComponent(m):''));res.end()};
@@ -61,7 +66,7 @@ const dcBack=async(req,res,sid)=>{
   if(q.error)return back(0,'Discord linking was cancelled');
   if(!dcOn())return back(0,'Discord linking is not set up yet');
   const st=dcVerify(q.state);if(!st||!q.code)return back(0,'Link expired, please try again');
-  setMode('mm2');await load();
+  await load();
   if(!sid||String(db.sessions[sid])!==String(st.u))return back(0,'Please log in first, then try again');
   const tr=await fetch('https://discord.com/api/oauth2/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},
    body:new URLSearchParams({client_id:process.env.DISCORD_CLIENT_ID,client_secret:process.env.DISCORD_CLIENT_SECRET,grant_type:'authorization_code',code:String(q.code),redirect_uri:dcRedirect()})});
@@ -80,11 +85,10 @@ const getAdminStore=async()=>{if(!ADMC||Date.now()-ADMT>=8000){let m={};try{cons
 const putAdminStore=async m=>{await R('SET','admins',JSON.stringify(m));ADMC=m;ADMT=Date.now();await syncAdmins()};
 const syncAdmins=async()=>{const m=await getAdminStore(),ids=[...new Set([...ADMIN_ENV,...Object.keys(m)])];ADMINS.length=0;ADMINS.push(...ids)};
 const banMsg=b=>'You are banned from this site'+(b&&b.reason?' — '+b.reason:'');
-const MM2_ITEMS=[];
-let ITEMS=MM2_ITEMS,I=Object.fromEntries(ITEMS.map(i=>[i.id,i]));
-// ---- Game modes: MM2 (tokens) and PS99 (gems). Each mode is its own world in Redis; Roblox logins/sessions are shared. ----
-let MODE='mm2',KEY='db',MINB=5,MAIN=null,PSTS=0;
-const setMode=m=>{MODE=m==='ps99'?'ps99':'mm2';KEY=MODE==='ps99'?'dbps':'db';MINB=MODE==='ps99'?1000000:5;if(MODE==='mm2'){ITEMS=MM2_ITEMS;I=Object.fromEntries(ITEMS.map(i=>[i.id,i]))}};
+let ITEMS=[],I=Object.fromEntries(ITEMS.map(i=>[i.id,i]));
+// ---- BloxRush is PS99 only (gems + pets). Everything lives in the Redis key 'dbps'. ----
+const MODE='ps99',KEY='dbps',MINB=1000000,MAIN={users:{},sessions:{}};let PSTS=0;
+const setMode=()=>{};
 const fm=n=>Math.floor(n).toLocaleString('en-US');
 // PS99 pets from BIG Games' official API with RAP values and official thumbnails. Cached 1h.
 const PSTTL=3600000;
@@ -107,21 +111,25 @@ async function psLoad(){
   if(!c||await R('SET','psitems:lock','1','NX','PX',60000)==='OK'){
    try{c=await psFetch(c)}catch(e){if(!c)throw Error('PS99 values are loading, try again in a moment ('+e.message+')');c.t=Date.now()-PSTTL+300000}
    const ps_=JSON.stringify(c);await R('SET','psitems',ps_);RC.set('psitems',{s:ps_,t:Date.now()})}}
- if(c.t!==PSTS||ITEMS===MM2_ITEMS)psSet(c)}
+ if(c.t!==PSTS||!ITEMS.length)psSet(c)}
 const RC=new Map();let FR=false,LOADED='';
 const rget=async(key,fresh,ttl=4000)=>{const c=RC.get(key);if(!fresh&&c&&Date.now()-c.t<ttl)return c.s;const s=await R('GET',key);RC.set(key,{s,t:Date.now()});return s};
-const ser=()=>JSON.stringify(MODE==='ps99'?{...db,sessions:undefined,_m:MODE}:{...db,_m:MODE});
+const ser=()=>JSON.stringify({...db,_m:MODE});
 const ONL=120000;
 let db,jp;
 let DBKEY=KEY; // the Redis key the CURRENT db was loaded from; persist() always writes back to this, never to whatever KEY is now
 const load=async fresh=>{DBKEY=KEY;const s=await rget(DBKEY,fresh||FR);db={users:{},sessions:{},shop:{},wd:[],dp:[],values:{},webhook:'',logs:[],jp:null,chat:[],cf:{open:[],recent:[],id:0},...(s?JSON.parse(s):{})};LOADED=ser();
  if(db._m&&db._m!==MODE)throw Error('Data mismatch ('+db._m+' data under '+MODE+'), refusing to continue');
- if(MODE==='ps99'){const mm=await rget('db',FR,10000);MAIN=mm?JSON.parse(mm):{users:{},sessions:{}};db.sessions=MAIN.sessions||{};await psLoad()}
+ if(!db._mig){ // one-time: carry over logins + player identities from the old main database ('db') so nobody is logged out
+  try{const lg=await R('GET','db');if(lg){const L=JSON.parse(lg);db.sessions={...(L.sessions||{}),...(db.sessions||{})};
+   for(const x of Object.values(L.users||{}))if(x&&x.id&&!db.users[x.id])db.users[x.id]={id:x.id,name:x.name,avatar:x.avatar||'',tokens:0,inv:{},wagered:0,profit:0,mines:null,lastSeen:0,...(x.dev?{dev:x.dev}:{})}}}catch{}
+  db._mig=1}
+ await psLoad()
  if(db.cb){for(const g of db.cb.open||[])for(const p of g.players)if(!p.bot&&db.users[p.id])db.users[p.id].tokens+=g.cost;delete db.cb} // case battles were removed: refund anything still open
  jp=db.jp||(db.jp={players:{},end:0,id:0,last:null});await wgLoad()};
 // Device fingerprint: a salted, one-way hash of the request IP, stored per user so admins can see
 // which accounts share a device (likely alts/ban evasion). Never the raw IP, never sent anywhere else.
-const DEVSALT=process.env.DEVICE_SALT||'syncmm2-default-salt-change-me';
+const DEVSALT=process.env.DEVICE_SALT||'bloxrush-default-salt-change-me';
 const getIp=req=>String(req.headers['x-forwarded-for']||req.socket?.remoteAddress||'').split(',')[0].trim();
 const hashDev=ip=>ip?crypto.createHash('sha256').update(DEVSALT+ip).digest('hex').slice(0,20):'';
 function altGroups(){const by={};for(const u of Object.values(db.users)){if(!u.dev)continue;(by[u.dev]=by[u.dev]||[]).push(u.name)}
@@ -136,9 +144,8 @@ async function mutate(fn){const t=crypto.randomBytes(8).toString('hex');let ok=0
  finally{if(await R('GET','lock')===t)await R('DEL','lock')}}
 // ---- daily stats (UTC day) for the Home page ----
 const dayKey=()=>new Date().toISOString().slice(0,10);
-// ---- Ranks (Beginner / Rich / High Roller / King): ONE rank per Roblox player, shared by the MM2 and PS99 sites. ----
-// Redis hash 'wgr' = {'m:<id>': lifetime tokens wagered on MM2, 'p:<id>': lifetime gems wagered on PS99, '_i': backfill flag}. persist() keeps your own site's field up to date,
-// and the other site's field is read from here, so both sites always agree. A rank unlocks when EITHER side reaches its target (g = PS99 gems, t = MM2 tokens).
+// ---- Ranks (Beginner / Rich / High Roller / King), based on lifetime gems wagered. ----
+// Redis hash 'wgr' = {'p:<id>': lifetime gems wagered, '_i': backfill flag}. persist() keeps it up to date.
 // rb = TOTAL rakeback % on your own bets at that rank (replaces the base rate). rfx = extra referral % added to the base REF_PCT, with the total capped at REF_CAP (1.5% of the bet).
 const REF_CAP=0.015;
 const RANKS=[
@@ -166,9 +173,9 @@ async function wgFlush(){const pre=MODE==='ps99'?'p:':'m:',args=[];
  for(let i=0;i<args.length;i+=400)await R('HSET','wgr',...args.slice(i,i+400))}
 // Everything about one player's rank: both wager totals, current rank, bonus, and progress to the next one.
 function rankInfo(id,full){
- id=String(id);const u=db.users[id],own=u?Math.floor(u.wagered||0):(WG[(MODE==='ps99'?'p:':'m:')+id]||0),oth=WG[(MODE==='ps99'?'m:':'p:')+id]||0;
- const p=MODE==='ps99'?own:oth,m=MODE==='ps99'?oth:own;
- let lvl=0;RANKS.forEach((r,i)=>{if(p>=r.g||m>=r.t)lvl=i+1});
+ id=String(id);const u=db.users[id],own=u?Math.floor(u.wagered||0):(WG['p:'+id]||0);
+ const p=own,m=0;
+ let lvl=0;RANKS.forEach((r,i)=>{if(p>=r.g)lvl=i+1});
  const cur=lvl?RANKS[lvl-1]:null,nx=RANKS[lvl]||null;
  const o={lvl,k:cur?cur.k:'',n:cur?cur.n:'',rb:cur?cur.rb:RB_PCT,rf:Math.min(REF_CAP,REF_PCT+(cur?cur.rfx:0)),p:Math.floor(p),m:Math.floor(m)};
  if(full){o.next=nx?{k:nx.k,n:nx.n,g:nx.g,t:nx.t,needG:Math.max(0,Math.ceil(nx.g-p)),needT:Math.max(0,Math.ceil(nx.t-m)),pct:Math.min(1,Math.max(p/nx.g,m/nx.t)),rb:nx.rb,rf:Math.min(REF_CAP,REF_PCT+nx.rfx)}:null;
@@ -178,16 +185,16 @@ function rankInfo(id,full){
 // Referral: the referrer earns REF_PCT of every bet their referred players make (u.ref={by,t,w:wagered via referral,e:earned for referrer}); referrer's pending balance = r.refP (lifetime r.refT).
 // Rakeback: every player earns RB_PCT of their own wagers back (u.rb pending, u.rbT lifetime). Both are claimed into the balance. Override with env REFERRAL_PCT / RAKEBACK_PCT (decimals: 0.01 = 1%).
 const REF_PCT=Number(process.env.REFERRAL_PCT)>0?Number(process.env.REFERRAL_PCT):0.01,RB_PCT=process.env.RAKEBACK_PCT?Math.max(0,Number(process.env.RAKEBACK_PCT)||0):0.005;
-// Referral milestone bonus: each referred player who wagered at least REF_MIN_W pays the referrer a one-time bonus (150M gems on PS99 / 35 tokens on MM2).
+// Referral milestone bonus: each referred player who wagered at least REF_MIN_W pays the referrer a one-time bonus (150M gems).
 // The referrer must have a linked Discord to claim, and the bonus goes into the wager lock. Env: REF_BONUS_GEMS, REF_BONUS_TOKENS, REF_BONUS_MIN_WAGER.
 const refBonus=()=>MODE==='ps99'?(Number(process.env.REF_BONUS_GEMS)||150000000):(Number(process.env.REF_BONUS_TOKENS)||35);
 const refMinW=()=>process.env.REF_BONUS_MIN_WAGER?Number(process.env.REF_BONUS_MIN_WAGER)||0:MINB*10;
 const refQual=u=>{const m=refMinW();let n=0;for(const x of Object.values(db.users))if(x.ref&&x.ref.by===u.id&&(x.ref.w||0)>=m)n++;return n};
 // Upgrader exception: bets there earn only UPG_RB (0.1%) rakeback regardless of rank, and pay the referrer nothing (no % and it doesn't count toward the referral bonus either).
 const UPG_RB=0.001,DICE_RTP=97;
-const accrue=(u,bet,game)=>{if(!(bet>0))return;const up=game==='upgrader',rb=bet*(up?UPG_RB:rkRb(u.id));u.rb=(u.rb||0)+rb;u.rbT=(u.rbT||0)+rb;
+const accrue=(u,bet,game)=>{if(!(bet>0))return;const up=game==='upgrader',rb=bet*(up?UPG_RB:rkRb(u.id)+(plusAct(u)?PLUS_RB:0));u.rb=(u.rb||0)+rb;u.rbT=(u.rbT||0)+rb;
 };
-const rec=(u,bet,pay,game,info)=>{accrue(u,bet,game);if(game){(u.hist=u.hist||[]).push({g:game,bet,pay,t:Date.now(),i:info||''});if(u.hist.length>50)u.hist=u.hist.slice(-50)}const d=dayKey(),s=db.day&&db.day.d===d?db.day:(db.day={d,w:{},p:{},n:0,names:{},best:null});
+const rec=(u,bet,pay,game,info)=>{accrue(u,bet,game);if(game&&game!=='blackjack'&&game!=='mines'){(u.hist=u.hist||[]).push({g:game,bet,pay,t:Date.now(),i:info||''});if(u.hist.length>50)u.hist=u.hist.slice(-50)}const d=dayKey(),s=db.day&&db.day.d===d?db.day:(db.day={d,w:{},p:{},n:0,names:{},best:null});
  s.w[u.id]=(s.w[u.id]||0)+bet;s.p[u.id]=(s.p[u.id]||0)+(pay-bet);s.n++;s.names[u.id]=[u.name,u.avatar];
  if(pay-bet>0&&(!s.best||pay-bet>s.best.amt))s.best={name:u.name,avatar:u.avatar,amt:pay-bet,bet}};
 const dayPub=()=>{const s=db.day&&db.day.d===dayKey()?db.day:null;if(!s)return{n:0,wag:0,top:[],most:[],best:null};
@@ -290,7 +297,7 @@ const cfTok=t=>{const n=amt(t);return n>0?n:0};
 function cfResolve(g,J){const cu=db.users[g.c.id],bot=!J.user,jSide=g.side==='heads'?'tails':'heads';
  const flips=[0,1,2].map(()=>crypto.randomInt(2)?'heads':'tails'),res=flips.filter(x=>x==='heads').length>=2?'heads':'tails',winC=res===g.side;
  const total=g.value+J.value,pot={};for(const it of[g.items,J.items])for(const[k,q]of Object.entries(it))add(pot,k,q);
- let ptok=(g.tokens||0)+J.tokens;const cap=total*.1;let tx=Math.min(Math.floor(cap),ptok);ptok-=tx;
+ let ptok=(g.tokens||0)+J.tokens;const cap=g.value*(plusAct(cu)?PLUS_TAX:.1)+J.value*(J.user&&plusAct(J.user)?PLUS_TAX:.1);let tx=Math.min(Math.floor(cap),ptok);ptok-=tx;
  const units=[];Object.entries(pot).forEach(([k,q])=>{for(let i=0;i<q;i++)units.push(k)});units.sort((x,y)=>val(x)-val(y));
  for(const k of units){if(tx+val(k)<=cap){tx+=val(k);add(pot,k,-1);add(db.shop,k,1)}else break}
  const wu=winC?cu:J.user;
@@ -394,24 +401,33 @@ async function check(b,H,req){
  let av='';try{av=(await rj(`https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=${p.id}&size=150x150&format=Png`)).data[0].imageUrl}catch{}
  const dev=hashDev(getIp(req));
  {const bn=banHit(await getBans(),p.id,dev);if(bn)E(banMsg(bn))}
- return mutate(async()=>{const isNew=!db.users[p.id];const same=Object.values(db.users).filter(x=>dev&&x.id!==p.id&&x.dev===dev).map(x=>x.name);const u=db.users[p.id]||(db.users[p.id]={id:p.id,name:p.name,avatar:'',tokens:0,inv:{},wagered:0,profit:0,mines:null});
+ return mutate(async()=>{const isNew=!db.users[p.id];
+  // Staff approval: brand-new accounts must pass the Roblox bio check AND be approved by an admin before they get a session. Existing players and staff are not affected.
+  if(isNew&&!ADMINS.includes(String(p.id))&&!isOwner(p.id)){
+   if(p.appr==='no'){await R('DEL','p:'+b.tok);await R('HDEL','pendlogin',b.tok);E('Staff denied your login request')}
+   if(p.appr!=='ok'){
+    if(!p.appr){p.appr='wait';await R('SET','p:'+b.tok,JSON.stringify(p),'EX',3600);
+     await R('HSET','pendlogin',b.tok,JSON.stringify({id:String(p.id),name:p.name,avatar:av,t:Date.now(),loc:flag(dd(req.headers['x-vercel-ip-country']))+geoOf(req),ip:getIp(req)||'',dev:dev||''}));
+     hk('logins',{title:'Login awaiting staff approval',color:0xf59e0b,user:{avatar:av},desc:`${ulink(p)} verified their Roblox bio and is waiting for staff approval`,fields:[['Roblox ID',p.id,1],['Location',flag(dd(req.headers['x-vercel-ip-country']))+geoOf(req),1]]})}
+    return{pending:true}}
+   await R('HDEL','pendlogin',b.tok)}
+  const same=Object.values(db.users).filter(x=>dev&&x.id!==p.id&&x.dev===dev).map(x=>x.name);const u=db.users[p.id]||(db.users[p.id]={id:p.id,name:p.name,avatar:'',tokens:0,inv:{},wagered:0,profit:0,mines:null});
   u.name=p.name;u.avatar=av;if(dev)u.dev=dev;u.lastSeen=Date.now();const s=crypto.randomBytes(24).toString('hex');db.sessions[s]=p.id;await R('DEL','p:'+b.tok);
   H['Set-Cookie']=`sid=${s}; HttpOnly; Secure; Path=/; Max-Age=2592000; SameSite=Lax`;log(`✅ ${p.name} logged in`);hk('logins',{title:isNew?'New account':'Login',color:same.length?0xef4444:isNew?0x22c55e:undefined,user:{avatar:av},desc:`${ulink(p)} signed in`,fields:[['Roblox ID',p.id,1],['Location',flag(dd(req.headers['x-vercel-ip-country']))+geoOf(req),1],['IP address','`'+(getIp(req)||'unknown')+'`',1],['Device ID',dev?'`'+dev.slice(0,10)+'`':'',1],['⚠️ Shares a device with',same.map(md).join(', ')],['Browser',cut(req.headers['user-agent']||'',180)]]});return{ok:true}})}
 
 const admData=(WC,own)=>{const us=Object.values(db.users),tk=us.reduce((s,x)=>s+(x.tokens||0),0),iv=us.reduce((s,x)=>s+invVal(x),0),sv=Object.entries(db.shop).reduce((s,[k,q])=>s+val(k)*q,0),now=Date.now();
- return{wd:db.wd.filter(w=>w.status==='pending'),wdDone:db.wd.filter(w=>w.status!=='pending').slice(-30).reverse(),dp:db.dp.filter(w=>w.status==='pending'),dpDone:db.dp.filter(w=>w.status!=='pending').slice(-30).reverse(),wh:own?whView(WC):undefined,logs:own?db.logs.slice(-100).reverse():undefined,alts:own?altGroups():undefined,codes:codeList(),cfg:{wl:wlOn(),minGem:CFGC.minGemWd||0},
+ return{wd:db.wd.filter(w=>w.status==='pending'),wdDone:db.wd.filter(w=>w.status!=='pending').slice(-30).reverse(),dp:db.dp.filter(w=>w.status==='pending'),dpDone:db.dp.filter(w=>w.status!=='pending').slice(-30).reverse(),wh:own?whView(WC):undefined,logs:own?db.logs.slice(-100).reverse():undefined,alts:own?altGroups():undefined,codes:codeList(),cfg:{wl:wlOn(),minGem:CFGC.minGemWd||0},plus:plusCfg(),
   stats:{players:us.length,online:us.filter(x=>now-(x.lastSeen||0)<ONL).length,tokens:Math.floor(tk),invValue:Math.floor(iv),shopValue:Math.floor(sv),pending:db.wd.filter(w=>w.status==='pending').length+db.dp.filter(w=>w.status==='pending').length,
    cfOpen:db.cf.open.length,cbOpen:cbDb().open.length,jpPlayers:Object.keys(jp.players).length,mines:us.filter(x=>x.mines).length,tw:us.filter(x=>x.tw).length,cr:Object.values(cx().bets).filter(x=>!x.done).length,bj:us.filter(x=>x.bj&&!x.bj.done).length,todayN:db.day&&db.day.d===dayKey()?db.day.n:0,todayWag:db.day&&db.day.d===dayKey()?Math.floor(Object.values(db.day.w).reduce((a,c)=>a+c,0)):0},
   cf:db.cf.open.map(g=>({id:g.id,name:g.c.name,value:g.value})),cb:cbDb().open.map(g=>({id:g.id,name:g.c.name,cost:g.cost,n:g.players.length,size:g.size})),values:Object.keys(db.values).map(k=>({id:k,v:db.values[k]})),lb:lbAdm()}};
-const admPlayer=(t,own)=>({id:t.id,name:t.name,avatar:t.avatar,tokens:Math.floor(t.tokens||0),invValue:Math.floor(invVal(t)),wagered:Math.floor(t.wagered||0),profit:Math.floor(t.profit||0),lastSeen:t.lastSeen||0,
+const admPlayer=(t,own)=>({wlock:wlLeft(t),plusExp:plusAct(t)?t.plus:0,id:t.id,name:t.name,avatar:t.avatar,tokens:Math.floor(t.tokens||0),invValue:Math.floor(invVal(t)),wagered:Math.floor(t.wagered||0),profit:Math.floor(t.profit||0),lastSeen:t.lastSeen||0,
  inv:Object.entries(t.inv||{}).filter(([k])=>I[k]).map(([k,q])=>({id:k,q})),games:{mines:!!t.mines,tw:!!t.tw,cr:!!(cx().bets[t.id]&&!cx().bets[t.id].done),bj:!!(t.bj&&!t.bj.done),jp:!!jp.players[t.id],cf:db.cf.open.filter(g=>g.c.id===t.id).length},
  alts:own&&t.dev?Object.values(db.users).filter(x=>x.id!==t.id&&x.dev===t.dev).map(x=>x.name):[]});
-// ---- Case battles. Players pay gems (PS99) / tokens (MM2) to enter; every player opens the same cases and the best total (or lowest, in Crazy mode) takes the whole pool.
+// ---- Case battles. Players pay gems to enter; every player opens the same cases and the best total (or lowest, in Crazy mode) takes the whole pool.
 // Payouts are ALWAYS gems/tokens: the pets/items inside a case are only the look and are worth their value in currency, never paid out as items.
 // Each case's odds are solved so the expected pull is exactly CB_RTP of its price, so the house edge is fixed (6%) however the item values move.
 const CB_RTP=.94,CB_MAXR=6,CB_MAXP=4;
-const CB_CASES={ps99:[['rookie','Rookie Case',5e6,'#4ade80'],['bronze','Bronze Case',25e6,'#f59e0b'],['silver','Silver Case',100e6,'#cbd5e1'],['gold','Gold Case',500e6,'#facc15'],['diamond','Diamond Case',2.5e9,'#38bdf8'],['titanic','Titanic Case',15e9,'#c084fc']],
- mm2:[['rookie','Rookie Case',5,'#4ade80'],['bronze','Bronze Case',25,'#f59e0b'],['silver','Silver Case',100,'#cbd5e1'],['gold','Gold Case',500,'#facc15'],['diamond','Diamond Case',2500,'#38bdf8'],['legend','Legend Case',10000,'#c084fc']]};
+const CB_CASES={ps99:[['rookie','Rookie Case',5e6,'#4ade80'],['bronze','Bronze Case',25e6,'#f59e0b'],['silver','Silver Case',100e6,'#cbd5e1'],['gold','Gold Case',500e6,'#facc15'],['diamond','Diamond Case',2.5e9,'#38bdf8'],['titanic','Titanic Case',15e9,'#c084fc']]};
 const CBC=()=>CB_CASES[MODE].map(([id,name,price,color])=>({id,name,price,color}));
 const cbDb=()=>db.cbx||(db.cbx={open:[],recent:[],id:0});
 const cbCache=new Map();
@@ -460,7 +476,7 @@ async function handle(a,b,sid,H){
   const online=Object.values(db.users).filter(x=>now-(x.lastSeen||0)<ONL).map(x=>({id:x.id,name:x.name,avatar:x.avatar}));
   const activeMines=Object.values(db.users).filter(x=>x.mines).map(x=>({name:x.name,avatar:x.avatar,bet:x.mines.bet,m:x.mines.m,open:x.mines.open.length}));
   return{me:{id:u.id,name:u.name,avatar:u.avatar,tokens:u.tokens,inv:u.inv,invValue:invVal(u),admin,owner:isOwner(u.id),streamer:!!STR[u.id],wlock:wlLeft(u),rw:{rb:Math.floor(u.rb||0),rbT:Math.floor(u.rbT||0),ref:Math.floor(u.refP||0),refT:Math.floor(u.refT||0),by:u.ref&&u.ref.by&&db.users[u.ref.by]?{id:u.ref.by,name:db.users[u.ref.by].name}:null,pr:rkRf(u.id),pb:rkRb(u.id),pr0:REF_PCT,pb0:RB_PCT,bonus:{amt:refBonus(),minw:refMinW(),q:refQual(u),paid:u.refBC||0,dc:!!DC,dcOn:dcOn()}},role:roleOf(u.id,STR),rk:rankInfo(u.id,1),discord:DC,dcOn:dcOn(),imp:!!b.asid&&ADMINS.includes(db.sessions[b.asid])},
-   day:dayPub(),mode:MODE,minb:MINB,cfg:{wl:wlOn(),minGem:CFGC.minGemWd||0},iv:IV(),items:(b.iv===IV())?null:ITEMS.map(i=>({...i,value:val(i.id)})),shop:db.shop,jp:jpPub(),cf:{open:db.cf.open,recent:db.cf.recent.slice(-10),now:Date.now()},cd:{open:cdDb().open,recent:cdDb().recent.slice(-10)},rp:{open:rpDb().open.map(g=>({...g,m:undefined})),recent:rpDb().recent.slice(-10)},plt:PLT,cb:cbView(),
+   plus:(()=>{const c=plusCfg();return{on:!!c.on,price:c.price,days:c.days,daily:c.daily,exp:plusAct(u)?u.plus:0,next:(u.plusDaily||0)+86400000,perks:{tax:PLUS_TAX,rb:PLUS_RB,lock:PLUS_LOCK}}})(),day:dayPub(),mode:MODE,minb:MINB,cfg:{wl:wlOn(),minGem:CFGC.minGemWd||0},iv:IV(),items:(b.iv===IV())?null:ITEMS.map(i=>({...i,value:val(i.id)})),shop:db.shop,jp:jpPub(),cf:{open:db.cf.open,recent:db.cf.recent.slice(-10),now:Date.now()},cd:{open:cdDb().open,recent:cdDb().recent.slice(-10)},rp:{open:rpDb().open.map(g=>({...g,m:undefined})),recent:rpDb().recent.slice(-10)},plt:PLT,cb:cbView(),
    bj:u.bj?bjView(u.bj):null,
    mines:m&&{bet:m.bet,m:m.m,open:m.open,mult:mult(m.m,m.open.length)},
    cx:cxView(u),
@@ -488,6 +504,12 @@ async function handle(a,b,sid,H){
   if(u.dev&&t.dev&&u.dev===t.dev)E('You cannot use a referrer on the same device');
   if(t.ref&&t.ref.by===u.id)E('That player was referred by you');
   u.ref={by:t.id,t:Date.now(),w:0,e:0};log(`🤝 ${u.name} was referred by ${t.name}`);return{ok:1,msg:'Referrer set: '+t.name}}
+ if(a==='plusbuy'){const c=plusCfg();if(!c.on)E('BloxRush Plus is not available right now');if(u.tokens<c.price)E('Not enough '+cur());
+  u.tokens-=c.price;u.plus=Math.max(Date.now(),u.plus||0)+c.days*86400000;log(`⭐ ${u.name} bought BloxRush Plus (${c.days}d for ${fm(c.price)} ${cur()})`);
+  hk('exchange',{title:'BloxRush Plus purchased',color:0xf5c542,user:u,desc:ulink(u),fields:[['Duration',c.days+' days',1],['Paid',fm(c.price)+' '+cur(),1]]});return{ok:1,msg:'Welcome to BloxRush Plus!'}}
+ if(a==='plusclaim'){if(!plusAct(u))E('You need BloxRush Plus');const c=plusCfg();if(!(c.daily>0))E('No daily bonus is set');
+  if(Date.now()<(u.plusDaily||0)+86400000)E('Come back later for your next daily bonus');u.plusDaily=Date.now();u.tokens+=c.daily;wlAdd(u,c.daily);
+  log(`⭐ ${u.name} claimed the Plus daily bonus ${fm(c.daily)} ${cur()}`);return{ok:1,msg:`Claimed ${fm(c.daily)} ${cur()}`}}
  if(a==='rwclaim'){const k=b.k==='ref'?'ref':'rb',key=k==='ref'?'refP':'rb',n=Math.floor(u[key]||0);if(n<1)E('Nothing to claim yet — keep playing');
   u[key]=(u[key]||0)-n;u.tokens=(u.tokens||0)+n;wlAdd(u,n);log(`🎁 ${u.name} claimed ${fm(n)} ${cur()} ${k==='ref'?'referral earnings':'rakeback'}`);return{ok:1,n,msg:`Claimed ${fm(n)} ${cur()} (wager-locked: play 90% of it before withdrawing)`}}
  if(a==='refbonus'){if(!(await dcGet(u.id)))E('Link your Discord account in Settings to claim this bonus');const q=refQual(u),c=q-(u.refBC||0);if(c<1)E(`No bonus ready — each referral must wager ${fm(refMinW())} ${cur()} first`);
@@ -523,7 +545,7 @@ async function handle(a,b,sid,H){
  const take=(items,types)=>{let v=0;for(const[k,q]of Object.entries(items||{})){const n=needInt(q);if(!I[k])E('Bad item');if(types&&!types.includes(I[k].type))E('Item not allowed here');if((u.inv[k]||0)<n)E('You do not own that');v+=val(k)*n}
   for(const[k,q]of Object.entries(items))add(u.inv,k,-q);return v};
  // ---- Player search / profiles. Only public stats are returned: never the device hash, session, active game state or lastChat. Alts are shown to admins only. ----
- if(a==='history'){const gm=String(b.game||'');return{h:(u.hist||[]).filter(x=>!gm||x.g===gm).slice(-50).reverse()}}
+ if(a==='history'){const gm=String(b.game||'');return{h:(u.hist||[]).filter(x=>x.g!=='blackjack'&&x.g!=='mines'&&(!gm||x.g===gm)).slice(-50).reverse()}}
  if(a==='psearch'){const s=String(b.q||'').trim().toLowerCase().slice(0,40);if(!s)return{list:[]};
   const seen={},out=[];for(const x of Object.values(db.users).concat(MODE==='ps99'?Object.values(MAIN.users||{}):[])){if(seen[x.id])continue;seen[x.id]=1;
    if(x.name.toLowerCase().includes(s)||String(x.id)===s)out.push({id:x.id,name:x.name,avatar:x.avatar,w:db.users[x.id]?Math.floor(db.users[x.id].wagered||0):0})}
@@ -555,7 +577,7 @@ async function handle(a,b,sid,H){
    g.p.push(g.k.pop());const t=bjTot(g.p);if(t>21)bjEnd(u,g,'bust');else if(t===21||g.dbl)bjDealer(u,g)}
   return{ok:1}}
  if(a==='cfcreate'){const items=cfClean(b.items),tk=cfTok(b.tokens),side=b.side==='tails'?'tails':'heads';
-  if(db.cf.open.filter(g=>g.c.id===u.id).length>=3)E('Max 3 open coinflips');if(u.tokens<tk)E('Not enough '+cur());
+  if(db.cf.open.filter(g=>g.c.id===u.id).length>=(plusAct(u)?6:3))E('Max '+(plusAct(u)?6:3)+' open coinflips'+(plusAct(u)?'':' (BloxRush Plus allows 6)'));if(u.tokens<tk)E('Not enough '+cur());
   const iv=cfVal(items);if(iv+tk<MINB)E('Minimum offer is '+fm(MINB));take(items);u.tokens-=tk;
   db.cf.open.push({id:++db.cf.id,c:{id:u.id,name:u.name,avatar:u.avatar},side,items,tokens:tk,value:iv+tk,t:Date.now()});
   log(`🪙 ${u.name} created coinflip #${db.cf.id} (${iv+tk} value, ${side})`);hk('coinflip',{title:`Coinflip #${db.cf.id} posted`,color:0x94a3b8,user:u,desc:`${ulink(u)} picked **${side}**`,fields:[['Offer',itl(items,tk),1],['Value',fm(iv+tk)+' '+cur(),1],['Join range',cfRange(iv+tk).map(fm).join(' – '),1]]});return{ok:1,id:db.cf.id}}
@@ -693,17 +715,30 @@ async function handle(a,b,sid,H){
   else if(a==='admcodewl'){const k=String(b.code||'').toUpperCase(),c=db.codes&&db.codes[k];if(!c)E('Code not found');c.wl=!(c.wl===undefined?MODE==='ps99':!!c.wl);logA(`🔒 ${u.name} turned wager lock ${c.wl?'ON':'OFF'} for code ${k}`)}
   else if(a==='admmingem'){if(MODE!=='ps99')E('Gem withdrawals are PS99 only — switch to the PS99 side first');const n=(b.min===''||b.min==null)?0:amt(b.min);if(!(n>=0))E('Invalid amount');await putCfg({...CFGC,minGemWd:n});logA(`💎 ${u.name} set the minimum gem withdrawal to ${n?fm(n)+' gems':'none'}`)}
   else if(a==='admwlsys'){await putCfg({...CFGC,wlOff:b.on?0:1});logA(`🔒 ${u.name} turned the wager-lock system ${b.on?'ON':'OFF'} (all codes${b.on?'':', existing and new'})`)}
-  else if(a==='admlogin'){const t=findUser(b.user);if(MODE!=='mm2')E('Login-as must run from the main site');
+  else if(a==='admlogin'){const t=findUser(b.user);
    if(ADMINS.includes(t.id)&&t.id!==u.id)E('Cannot log in as another admin');
    const s2=crypto.randomBytes(24).toString('hex');db.sessions[s2]=t.id;
    H['Set-Cookie']=[`sid=${s2}; HttpOnly; Secure; Path=/; Max-Age=43200; SameSite=Lax`,`asid=${sid}; HttpOnly; Secure; Path=/; Max-Age=43200; SameSite=Lax`];
    logA(`🛠️ ${u.name} logged in as ${t.name} (admin login-as)`)}
+  else if(a==='admplok'){const raw=await R('GET','p:'+b.tok);if(!raw){await R('HDEL','pendlogin',b.tok);E('Request expired')}
+   const pp=JSON.parse(raw);pp.appr=b.ok?'ok':'no';await R('SET','p:'+b.tok,JSON.stringify(pp),'KEEPTTL');if(!b.ok)await R('HDEL','pendlogin',b.tok);
+   logA(`🛡️ ${u.name} ${b.ok?'approved':'denied'} the login of ${pp.name}`)}
+  else if(a==='admplist'){const h=await R('HGETALL','pendlogin')||[],list=[];
+   for(let i=0;i<h.length;i+=2){let o;try{o=JSON.parse(h[i+1])}catch{continue}if(Date.now()-o.t>3600000||!(await R('EXISTS','p:'+h[i]))){await R('HDEL','pendlogin',h[i]);continue}list.push({tok:h[i],...o})}
+   return{list:list.sort((x,y)=>x.t-y.t)}}
+ else if(a==='admpluscfg'){const pr=amt(b.price),dy=Math.floor(+b.days),dl=b.daily===''||b.daily==null?0:amt(b.daily);if(!(pr>=0))E('Invalid price');if(!(dy>=1&&dy<=3650))E('Days must be 1–3650');if(!(dl>=0))E('Invalid daily bonus');
+   db.plus={on:b.on?1:0,price:pr,days:dy,daily:dl};logA(`⭐ ${u.name} set BloxRush Plus: ${fm(pr)} ${cn} for ${dy} days, daily bonus ${fm(dl)}, ${b.on?'on sale':'disabled'}`)}
+  else if(a==='admplusgive'){const t=findUser(b.user),dy=Math.floor(+b.days);if(!(dy>=0&&dy<=3650))E('Invalid days');
+   if(dy===0){t.plus=0;logA(`⭐ ${u.name} removed BloxRush Plus from ${t.name}`)}else{t.plus=Math.max(Date.now(),t.plus||0)+dy*86400000;logA(`⭐ ${u.name} gave ${t.name} ${dy} days of BloxRush Plus`)}}
+  else if(a==='admwlset'){const t=findUser(b.user),n=amt(b.amount);if(!(n>=0))E('Invalid amount');
+   if(n===0){delete t.wl;logA(`🔒 ${u.name} cleared the wager lock of ${t.name}`)}
+   else{t.wl={base:t.wagered||0,req:b.add?wlLeft(t)+n:n};logA(`🔒 ${u.name} ${b.add?'added '+fm(n)+' to':'set'} the wager lock of ${t.name}${b.add?' (now '+fm(t.wl.req)+')':' to '+fm(n)}`)}}
   else if(a==='admlist'){return{list:Object.values(db.users).map(x=>({id:x.id,name:x.name,avatar:x.avatar,tokens:Math.floor(x.tokens||0),invValue:Math.floor(invVal(x)),wagered:Math.floor(x.wagered||0),lastSeen:x.lastSeen||0})).sort((x,y)=>y.lastSeen-x.lastSeen).slice(0,500)}}
   else if(a==='admplayer'){const t=findUser(b.user),p=admPlayer(t,isOwner(u.id)),bn=(await getBans())[t.id];p.owner=isOwner(t.id);p.admin=ADMINS.includes(t.id);p.noip=!t.dev;p.ban=bn?{reason:bn.reason||'',adm:!!bn.adm}:null;return{p}}
   else if(a==='admcancelcb'){const g=cbDb().open.find(x=>x.id===+b.id)||E('Battle not found');cbRefund(g);logA(`🛠️ ${u.name} cancelled case battle #${g.id} (refunded)`)}
   else if(a==='admcancelbj'){const t=findUser(b.user);if(t.bj&&!t.bj.done){t.tokens+=t.bj.bet;t.bj=null}logA(`🛠️ ${u.name} cancelled ${t.name}'s blackjack hand (refunded)`)}
   else if(a==='admcancelcf'){const g=db.cf.open.find(x=>x.id===+b.id)||E('Coinflip not found');const o=db.users[g.c.id];if(o){for(const[k,q]of Object.entries(g.items))add(o.inv,k,q);o.tokens+=g.tokens||0}db.cf.open=db.cf.open.filter(x=>x!==g);logA(`🛠️ ${u.name} cancelled coinflip #${g.id} (refunded)`)}
-  else if(a==='admkick'){const t=findUser(b.user);let n=0;if(MODE==='mm2')for(const k of Object.keys(db.sessions))if(db.sessions[k]===t.id){delete db.sessions[k];n++}logA(`🛠️ ${u.name} force-logged-out ${t.name} (${n} sessions)`)}
+  else if(a==='admkick'){const t=findUser(b.user);let n=0;for(const k of Object.keys(db.sessions))if(db.sessions[k]===t.id){delete db.sessions[k];n++}logA(`🛠️ ${u.name} force-logged-out ${t.name} (${n} sessions)`)}
   else if(a==='admcancelcrash'){const t=findUser(b.user),c=cx(),bt=c.bets[t.id];if(bt&&!bt.done){t.tokens+=bt.bet;delete c.bets[t.id];if(!Object.keys(c.bets).length&&c.t0&&Date.now()<c.t0){c.t0=0;c.cp=0}}logA(`🛠️ ${u.name} cancelled ${t.name}'s crash bet`)}
   else if(a==='admcanceltw'){const t=findUser(b.user);if(t.tw){t.tokens+=t.tw.bet;t.tw=null}logA(`🛠️ ${u.name} cancelled ${t.name}'s towers game`)}
   else if(a==='admcanceljp'){jpRefund();logA(`🛠️ ${u.name} cancelled the jackpot (refunded)`)}
@@ -718,10 +753,10 @@ async function handle(a,b,sid,H){
    const c=await whCfg();if(url)c[b.ch]=url;else delete c[b.ch];await R('SET','whcfg',JSON.stringify(c));logA(`🔔 ${CH[b.ch][0]} webhook ${url?'updated':'removed'}`)}
   else if(a==='admwhtest'){if(!CH[b.ch])E('Unknown channel');const url=whUrl(await whCfg(),b.ch);if(!url)E('No webhook set for this channel');
    if(!await whPost(url,whBody(b.ch,[{title:'Webhook test',description:'✅ This channel is connected. Events for **'+CH[b.ch][0]+'** will appear here.',color:CH[b.ch][1],footer:{text:'Test sent by '+u.name},timestamp:new Date().toISOString()}])))E('Discord rejected the webhook')}
-  else if(a==='admrepair'){ // cleans data polluted by the old MM2/PS99 mix-up. Works on whichever mode the admin is viewing.
+  else if(a==='admrepair'){ // cleans stale items/limits from the data
    if(Array.isArray(b.reset)){const n=[];for(const id of b.reset.slice(0,50)){const t=db.users[String(id)];if(!t)continue;t.tokens=0;t.wagered=0;t.profit=0;n.push(t.name)}
     logA(`🛠️ ${u.name} zeroed balance/stats of ${n.join(', ')||'nobody'}`);return{ok:1,reset:n.length}}
-   const lim=MODE==='mm2'?1e7:0,sus=[];let purged=0;const clean=o=>{for(const k of Object.keys(o||{}))if(!I[k]){delete o[k];purged++}};
+   const lim=0,sus=[];let purged=0;const clean=o=>{for(const k of Object.keys(o||{}))if(!I[k]){delete o[k];purged++}};
    for(const x of Object.values(db.users)){clean(x.inv);if(lim&&(Math.abs(x.tokens)>lim||Math.abs(x.wagered)>lim*10||Math.abs(x.profit)>lim*10))sus.push({id:x.id,name:x.name,tokens:Math.floor(x.tokens),wagered:Math.floor(x.wagered),profit:Math.floor(x.profit)})}
    clean(db.shop);const bad=o=>Object.keys(o||{}).some(k=>!I[k]);
    const co=db.cf.open.length;db.cf.open=db.cf.open.filter(g=>!bad(g.items)&&!(lim&&g.value>lim));
@@ -772,15 +807,14 @@ function minesCash(u){const g=u.mines,pay=Math.floor(g.bet*mult(g.m,g.open.lengt
  log(`💣 ${u.name} cashed out mines for ${pay} (bet ${g.bet})`);HR('mines',u,'Mines',g.bet,pay,[['Mines',g.m,1],['Gems found',g.open.length,1],['Multiplier',mult(g.m,g.open.length).toFixed(2)+'x',1]]);return{cashed:pay,mines:g.mines,open:g.open}}
 
 // Module-level state (MODE, KEY, db, ITEMS, jp...) is shared by every request this instance serves, so requests run one at a time.
-// Without this, an MM2 request and a PS99 request overlapping would flip MODE/ITEMS/db under each other and mix tokens, gems, pets and items.
+// Without this, overlapping requests could mix db state.
 let QUEUE=Promise.resolve();
 const exclusive=fn=>{const r=QUEUE.then(fn,fn);QUEUE=r.then(()=>{},()=>{});return r};
 module.exports=(req,res)=>exclusive(()=>run(req,res));
 const run=async(req,res)=>{
  const a=req.query.a,b=(req.body&&typeof req.body==='object')?req.body:{},H={};HQ.length=0;{const h=req.headers['x-forwarded-host']||req.headers.host;SITE=h?'https://'+h:''}
  CURDEV=hashDev(getIp(req));FR=!!b.fr;
- setMode(['start','check','pwlogin','logout','admlogin','admreturn','admkick'].includes(a)?'mm2':'ps99');
- const ck=Object.fromEntries((req.headers.cookie||'').split('; ').map(c=>c.split('='))),sid=ck.sid;b.asid=ck.asid||'';let out;
+  const ck=Object.fromEntries((req.headers.cookie||'').split('; ').map(c=>c.split('='))),sid=ck.sid;b.asid=ck.asid||'';let out;
  if(a==='dcback')return dcBack(req,res,sid);
  try{
   if(!URL_||!TOK)E('Database not configured (Upstash env vars missing)');
@@ -788,11 +822,12 @@ const run=async(req,res)=>{
   if(a==='start')out=await start(b);
   else if(a==='check')out=await check(b,H,req);
   else if(a==='pwlogin')out=await pwLogin(b,H,req);
+  else if(a==='admplist'){await load();out=await handle(a,b,sid,H)}
   else if(a==='admlist'||a==='admplayer'||a==='admbans'||a==='reflist'||a==='cbcases'){await load();out=await handle(a,b,sid,H)}
   else if(a==='lb'){await load();out=(jp.end&&Date.now()>=jp.end)?await mutate(()=>handle(a,b,sid,H)):await handle(a,b,sid,H)}
   else if(a==='cxpoll'){await load();out=cxDue()?await mutate(()=>handle(a,b,sid,H)):await handle(a,b,sid,H)}
   else if(a==='state'){await load();const uid=db.sessions[sid];
-   const needResolve=(jp.end&&Date.now()>=jp.end)||cxDue(),known=MODE==='ps99'?MAIN.users[uid]:db.users[uid],needTouch=uid&&known&&(!db.users[uid]||Date.now()-(db.users[uid].lastSeen||0)>60000);
+   const needResolve=(jp.end&&Date.now()>=jp.end)||cxDue(),known=db.users[uid],needTouch=uid&&known&&(!db.users[uid]||Date.now()-(db.users[uid].lastSeen||0)>60000);
    out=(needResolve||needTouch)?await mutate(()=>{if(needTouch){const uu=db.users[db.sessions[sid]];if(uu)uu.lastSeen=Date.now()}return handle(a,b,sid,H)}):await handle(a,b,sid,H)}
   else out=await mutate(()=>handle(a,b,sid,H));
  }catch(e){out={error:e.message||'Error'};HQ.length=0}
