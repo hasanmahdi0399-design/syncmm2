@@ -53,6 +53,11 @@ const codeLocked=c=>wlOn()&&(c.wl===undefined?MODE==='ps99':!!c.wl);
 // Perks: 5% coinflip tax (instead of 10%), +0.3% rakeback, wager locks only 70% (not 90%), 6 open coinflips (not 3), daily bonus claim, PLUS badge.
 const PLUS_RB=0.003,PLUS_LOCK=0.7,PLUS_TAX=0.05;
 const plusAct=u=>!!(u&&u.plus&&u.plus>Date.now());
+// ---- Profile picture: a player can use the Roblox avatar (default), the gem, or any item they own / used to own. u.pic={k:'gem'|'item',id}; u.ravatar = real Roblox avatar; u.avatar is what the whole site shows.
+// Items they once held are remembered in Redis hash 'hadp' (kept out of the main db so it doesn't make every request heavier).
+const picUrl=u=>{const x=u&&u.pic;if(!x)return'';if(x.k==='gem')return'/gem.svg';const i=I[x.id];return x.k==='item'&&i?i.icon:''};
+const hadGet=async id=>{try{const r=await R('HGET','hadp',String(id));return r?JSON.parse(r):[]}catch{return[]}};
+const hadSnap=async u=>{const had=await hadGet(u.id),cur=Object.keys(u.inv||{}).filter(k=>u.inv[k]>0&&!had.includes(k));if(cur.length){had.push(...cur);try{await R('HSET','hadp',String(u.id),JSON.stringify(had))}catch{}}return had};
 const PF_CARDS=['frost','candy','gold','aurora','neon','ruby'],PF_FX=['none','glow','rainbow','sparkle','snow'],PF_FR=['none','gold','rgb','ice'];
 const pfOf=t=>plusAct(t)&&t.prof?{card:t.prof.card||'frost',fx:t.prof.fx||'none',frame:t.prof.frame||'none',bio:t.prof.bio||'',title:t.prof.title||''}:null;
 const plusCfg=()=>({on:1,price:MODE==='ps99'?1e9:100,days:30,daily:MODE==='ps99'?10e6:1,...((db&&db.plus)||{})});
@@ -248,7 +253,7 @@ const findUser=s=>{s=String(s??'').trim();const l=s.toLowerCase();let t=db.users
  if(!t&&MODE==='ps99'&&MAIN){const mu=(MAIN.users||{})[s]||Object.values(MAIN.users||{}).find(x=>x.name.toLowerCase()===l);if(mu)t=db.users[mu.id]={id:mu.id,name:mu.name,avatar:mu.avatar,tokens:0,inv:{},wagered:0,profit:0,mines:null,lastSeen:0}}
  return t||E('User not found')};
 
-// ---- Admin passwords: scrypt-hashed in Redis ('admpw'), set/removed ONLY by the Owner. Admins can sign in with the Roblox bio code OR their password. ----
+// ---- Admin passwords: scrypt-hashed in Redis ('admpw'), set/removed ONLY by the Owner. Admins can sign in with the favorite-games check OR their password. ----
 const scr=(p,s)=>new Promise((ok,no)=>crypto.scrypt(p,s,32,{N:16384,r:8,p:1},(e,k)=>e?no(e):ok(k)));
 const pwMap=async()=>{try{const r=await R('GET','admpw');return r?JSON.parse(r):{}}catch{return{}}};
 const pwOk=async(rec,p)=>{const k=await scr(String(p),Buffer.from(rec?rec.s:'00'.repeat(16),'hex'));return!!rec&&crypto.timingSafeEqual(k,Buffer.from(rec.h,'hex'))}; // always hashes, so timing doesn't reveal whether the account exists
@@ -391,30 +396,44 @@ const cxView=u=>{const c=cx(),mb=c.bets[u.id],L=c.last;
 function twCash(u){const g=u.tw,pay=Math.floor(g.bet*twMult(g.d,g.picks.length));u.tokens+=pay;u.wagered+=g.bet;u.profit+=pay-g.bet;rec(u,g.bet,pay,'towers',`${g.d} · ${g.picks.length}/${TWR} floors · ${twMult(g.d,g.picks.length).toFixed(2)}x`);u.tw=null;HR('towers',u,'Towers',g.bet,pay,[['Difficulty',g.d,1],['Floors',g.picks.length+' / '+TWR,1],['Multiplier',twMult(g.d,g.picks.length).toFixed(2)+'x',1]]);
  log(`🗼 ${u.name} cashed out towers for ${pay} (bet ${g.bet}, ${g.picks.length} floors, ${g.d})`);return{cashed:pay,bombs:g.bombs,picks:g.picks,d:g.d}}
 
+// ---- Login verification: the player favourites 2 random Roblox games, then the site reads their public favourites to confirm it.
+// Only the account owner can favourite games on that account, so this proves ownership. Games the player already had favourited are never picked.
+const VGAMES=[[920587237,'Adopt Me!'],[4924922222,'Brookhaven RP'],[2753915549,'Blox Fruits'],[142823291,'Murder Mystery 2'],[1962086868,'Tower of Hell'],[286090429,'Arsenal'],[8737899170,'Pet Simulator 99'],[606849621,'Jailbreak'],[189707,'Natural Disaster Survival'],[735030788,'Royale High'],[192800,'Work at a Pizza Place'],[370731277,'MeepCity'],[1537690962,'Bee Swarm Simulator'],[6516141723,'DOORS']];
+const VNEED=2;
+// Which of `games` ([{p:placeId,u:universeId?}]) does this player have favourited? Returns a Set of indexes, or null when the list can't be read (private / Roblox error).
+async function vFavs(id,games,pages=6){
+ const found=new Set();let cur='';
+ try{for(let i=0;i<pages;i++){
+  const r=await fetch(`https://games.roblox.com/v2/users/${id}/favorite/games?accessFilter=2&limit=50&sortOrder=Desc`+(cur?'&cursor='+encodeURIComponent(cur):''),{headers:{accept:'application/json'},signal:AbortSignal.timeout(6000)});
+  if(!r.ok)return null;const j=await r.json();
+  for(const g of j.data||[]){const ids=[String(g.id),String(g.rootPlace&&g.rootPlace.id||'')];games.forEach((x,k)=>{if(ids.includes(String(x.p))||(x.u&&ids.includes(String(x.u))))found.add(k)})}
+  cur=j.nextPageCursor;if(!cur||found.size>=games.length)break}}catch{return null}
+ return found}
 async function start(b){
  const d=await rj('https://users.roblox.com/v1/usernames/users',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({usernames:[String(b.username||'').trim()],excludeBannedUsers:true})});
  const p=d.data[0];if(!p)E('Roblox user not found');
- const w=()=>WORDS[crypto.randomInt(WORDS.length)],tok=crypto.randomBytes(16).toString('hex'),code=`BloxRush - ${w()} ${w()} ${w()}`;
- await R('SET','p:'+tok,JSON.stringify({id:String(p.id),name:p.name,code}),'EX',600);
- return{tok,code,name:p.name,exp:Date.now()+600000}}
+ const have=await vFavs(p.id,VGAMES.map(g=>({p:g[0]})),20);
+ if(!have)E('Could not read your Roblox favorites. Make sure your favorites are visible to everyone (Roblox Settings > Privacy), then try again');
+ const pool=VGAMES.map((g,k)=>({p:g[0],n:g[1],k})).filter(g=>!have.has(g.k));
+ if(pool.length<VNEED)E('You already have most of our verification games favorited. Unfavorite a couple and try again');
+ for(let i=pool.length-1;i>0;i--){const j=crypto.randomInt(i+1);[pool[i],pool[j]]=[pool[j],pool[i]]}
+ const games=pool.slice(0,VNEED).map(g=>({p:g.p,n:g.n,u:0,icon:''}));
+ await Promise.all(games.map(async g=>{try{const j=await rj(`https://apis.roblox.com/universes/v1/places/${g.p}/universe`);if(j&&j.universeId)g.u=String(j.universeId)}catch{}}));
+ try{const us=games.filter(g=>g.u).map(g=>g.u).join(',');if(us){const t=await rj(`https://thumbnails.roblox.com/v1/games/icons?universeIds=${us}&size=150x150&format=Png`);for(const x of t.data||[]){const g=games.find(y=>y.u===String(x.targetId));if(g&&x.imageUrl)g.icon=x.imageUrl}}}catch{}
+ const tok=crypto.randomBytes(16).toString('hex');
+ await R('SET','p:'+tok,JSON.stringify({id:String(p.id),name:p.name,games}),'EX',600);
+ return{tok,name:p.name,exp:Date.now()+600000,games:games.map(g=>({n:g.n,url:'https://www.roblox.com/games/'+g.p,icon:g.icon}))}}
 async function check(b,H,req){
  const raw=await R('GET','p:'+b.tok);if(!raw)E('Code expired — start again');const p=JSON.parse(raw);
- const d=await rj(`https://users.roblox.com/v1/users/${p.id}`);if(!(d.description||'').includes(p.code))return{waiting:true};
+ if(!p.fv){const f=await vFavs(p.id,p.games);if(!f)return{waiting:true,n:0,warn:'Could not read your favorites right now. Make sure they are visible to everyone.'};
+  if(f.size<p.games.length)return{waiting:true,n:f.size,need:p.games.length};
+  p.fv=1} // verified once: stays verified while the account waits for staff approval
  let av='';try{av=(await rj(`https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=${p.id}&size=150x150&format=Png`)).data[0].imageUrl}catch{}
  const dev=hashDev(getIp(req));
  {const bn=banHit(await getBans(),p.id,dev);if(bn)E(banMsg(bn))}
  return mutate(async()=>{const isNew=!db.users[p.id];
-  // Staff approval: brand-new accounts must pass the Roblox bio check AND be approved by an admin before they get a session. Existing players and staff are not affected.
-  if(isNew&&!ADMINS.includes(String(p.id))&&!isOwner(p.id)){
-   if(p.appr==='no'){await R('DEL','p:'+b.tok);await R('HDEL','pendlogin',b.tok);E('Staff denied your login request')}
-   if(p.appr!=='ok'){
-    if(!p.appr){p.appr='wait';await R('SET','p:'+b.tok,JSON.stringify(p),'EX',3600);
-     await R('HSET','pendlogin',b.tok,JSON.stringify({id:String(p.id),name:p.name,avatar:av,t:Date.now(),loc:flag(dd(req.headers['x-vercel-ip-country']))+geoOf(req),ip:getIp(req)||'',dev:dev||''}));
-     hk('logins',{title:'Login awaiting staff approval',color:0xf59e0b,user:{avatar:av},desc:`${ulink(p)} verified their Roblox bio and is waiting for staff approval`,fields:[['Roblox ID',p.id,1],['Location',flag(dd(req.headers['x-vercel-ip-country']))+geoOf(req),1]]})}
-    return{pending:true}}
-   await R('HDEL','pendlogin',b.tok)}
   const same=Object.values(db.users).filter(x=>dev&&x.id!==p.id&&x.dev===dev).map(x=>x.name);const u=db.users[p.id]||(db.users[p.id]={id:p.id,name:p.name,avatar:'',tokens:0,inv:{},wagered:0,profit:0,mines:null});
-  u.name=p.name;u.avatar=av;if(dev)u.dev=dev;u.lastSeen=Date.now();const s=crypto.randomBytes(24).toString('hex');db.sessions[s]=p.id;await R('DEL','p:'+b.tok);
+  u.name=p.name;u.ravatar=av;u.avatar=picUrl(u)||av;if(dev)u.dev=dev;u.lastSeen=Date.now();const s=crypto.randomBytes(24).toString('hex');db.sessions[s]=p.id;await R('DEL','p:'+b.tok);
   H['Set-Cookie']=`sid=${s}; HttpOnly; Secure; Path=/; Max-Age=2592000; SameSite=Lax`;log(`✅ ${p.name} logged in`);hk('logins',{title:isNew?'New account':'Login',color:same.length?0xef4444:isNew?0x22c55e:undefined,user:{avatar:av},desc:`${ulink(p)} signed in`,fields:[['Roblox ID',p.id,1],['Location',flag(dd(req.headers['x-vercel-ip-country']))+geoOf(req),1],['IP address','`'+(getIp(req)||'unknown')+'`',1],['Device ID',dev?'`'+dev.slice(0,10)+'`':'',1],['⚠️ Shares a device with',same.map(md).join(', ')],['Browser',cut(req.headers['user-agent']||'',180)]]});return{ok:true}})}
 
 const admData=(WC,own)=>{const us=Object.values(db.users),tk=us.reduce((s,x)=>s+(x.tokens||0),0),iv=us.reduce((s,x)=>s+invVal(x),0),sv=Object.entries(db.shop).reduce((s,[k,q])=>s+val(k)*q,0),now=Date.now();
@@ -475,16 +494,15 @@ async function handle(a,b,sid,H){
  if(/^(jp(join|leave)$|cb|tw|cx|upgrade$|cd|plinko$|dice$|rp|rl|stonks)/.test(a))E('This game mode was removed');
  if(a==='state'){
   if(!u)return{guest:true};const admin=ADMINS.includes(u.id),m=u.mines,now=Date.now(),WC=isOwner(u.id)?await whCfg():{},STR=await getStreamers(),DC=await dcGet(u.id);
-  const online=Object.values(db.users).filter(x=>now-(x.lastSeen||0)<ONL).map(x=>({id:x.id,name:x.name,avatar:x.avatar}));
-  const activeMines=Object.values(db.users).filter(x=>x.mines).map(x=>({name:x.name,avatar:x.avatar,bet:x.mines.bet,m:x.mines.m,open:x.mines.open.length}));
-  return{me:{pf:pfOf(u),id:u.id,name:u.name,avatar:u.avatar,tokens:u.tokens,inv:u.inv,invValue:invVal(u),admin,owner:isOwner(u.id),streamer:!!STR[u.id],wlock:wlLeft(u),rw:{rb:Math.floor(u.rb||0),rbT:Math.floor(u.rbT||0),ref:Math.floor(u.refP||0),refT:Math.floor(u.refT||0),by:u.ref&&u.ref.by&&db.users[u.ref.by]?{id:u.ref.by,name:db.users[u.ref.by].name}:null,pr:rkRf(u.id),pb:rkRb(u.id),pr0:REF_PCT,pb0:RB_PCT,bonus:{amt:refBonus(),minw:refMinW(),q:refQual(u),paid:u.refBC||0,dc:!!DC,dcOn:dcOn()}},role:roleOf(u.id,STR),rk:rankInfo(u.id,1),discord:DC,dcOn:dcOn(),imp:!!b.asid&&ADMINS.includes(db.sessions[b.asid])},
+  const online=Object.values(db.users).filter(x=>now-(x.lastSeen||0)<ONL);
+  return{me:{pf:pfOf(u),pic:u.pic||null,id:u.id,name:u.name,avatar:u.avatar,tokens:u.tokens,inv:u.inv,invValue:invVal(u),admin,owner:isOwner(u.id),streamer:!!STR[u.id],wlock:wlLeft(u),rw:{rb:Math.floor(u.rb||0),rbT:Math.floor(u.rbT||0),ref:Math.floor(u.refP||0),refT:Math.floor(u.refT||0),by:u.ref&&u.ref.by&&db.users[u.ref.by]?{id:u.ref.by,name:db.users[u.ref.by].name}:null,pr:rkRf(u.id),pb:rkRb(u.id),pr0:REF_PCT,pb0:RB_PCT,bonus:{amt:refBonus(),minw:refMinW(),q:refQual(u),paid:u.refBC||0,dc:!!DC,dcOn:dcOn()}},role:roleOf(u.id,STR),rk:rankInfo(u.id,1),discord:DC,dcOn:dcOn(),imp:!!b.asid&&ADMINS.includes(db.sessions[b.asid])},
    pf:pfOf(u),plus:(()=>{const c=plusCfg();return{on:!!c.on,price:c.price,days:c.days,daily:c.daily,exp:plusAct(u)?u.plus:0,next:(u.plusDaily||0)+86400000,perks:{tax:PLUS_TAX,rb:PLUS_RB,lock:PLUS_LOCK}}})(),day:dayPub(),mode:MODE,minb:MINB,cfg:{wl:wlOn(),minGem:CFGC.minGemWd||0},iv:IV(),items:(b.iv===IV())?null:ITEMS.map(i=>({...i,value:val(i.id)})),shop:db.shop,jp:jpPub(),cf:{open:db.cf.open,recent:db.cf.recent.slice(-10),now:Date.now()},cd:{open:cdDb().open,recent:cdDb().recent.slice(-10)},rp:{open:rpDb().open.map(g=>({...g,m:undefined})),recent:rpDb().recent.slice(-10)},plt:PLT,cb:cbView(),
    bj:u.bj?bjView(u.bj):null,
    mines:m&&{bet:m.bet,m:m.m,open:m.open,mult:mult(m.m,m.open.length)},
    cx:cxView(u),
    tw:u.tw?{bet:u.tw.bet,d:u.tw.d,picks:u.tw.picks,mult:twMult(u.tw.d,u.tw.picks.length)}:null,
    wd:db.wd.filter(w=>w.uid===u.id).slice(-10),dp:db.dp.filter(w=>w.uid===u.id).slice(-10),tips:(db.tips||[]).filter(x=>x.from.id===u.id||x.to.id===u.id).slice(-15),
-   online,activeMines,chat:(db.chat||[]).slice(-50).map(m=>m.sys?m:{...m,r:roleOf(m.uid,STR),k:rankInfo(m.uid).k,pf:(()=>{const x=pfOf(db.users[m.uid]);return x?{fx:x.fx,frame:x.frame}:null})()}),
+   online:online.length,chat:(db.chat||[]).slice(-30).map(m=>m.sys?m:{id:m.id,uid:m.uid,name:m.name,msg:m.msg,t:m.t,r:roleOf(m.uid,STR)}),cav:Object.fromEntries([...new Set((db.chat||[]).slice(-30).map(m=>m.uid))].map(id=>[id,(db.users[id]||{}).avatar||''])),
    streamer:STR[u.id]?{codes:strCodes(u.id)}:undefined,
    admin:admin?Object.assign(admData(WC,isOwner(u.id)),isOwner(u.id)?{admins:admList(await pwMap(),await getAdminStore()),streamers:Object.values(STR)}:{}):undefined}}
  if(!u)E('Please log in');
@@ -492,6 +510,13 @@ async function handle(a,b,sid,H){
  if(a==='dclink'){if(!dcOn())E('Discord linking is not set up yet — the Owner needs to add DISCORD_CLIENT_ID and DISCORD_CLIENT_SECRET');
   return{url:'https://discord.com/oauth2/authorize?'+new URLSearchParams({client_id:process.env.DISCORD_CLIENT_ID,redirect_uri:dcRedirect(),response_type:'code',scope:'identify',prompt:'consent',state:dcSign({u:String(u.id),e:Date.now()+600000})})}}
  if(a==='dcunlink'){const old=await dcGet(u.id);if(old){await R('HDEL','dclinks',String(u.id));await R('HDEL','dcby',old.id)}return{ok:1}}
+ if(a==='pfplist'){const had=await hadSnap(u);return{had:had.filter(k=>I[k]),pic:u.pic||null}}
+ if(a==='pfpset'){const k=String(b.k||'');
+  if(k==='roblox'){delete u.pic;u.avatar=u.ravatar||u.avatar}
+  else if(k==='gem'){u.ravatar=u.ravatar||u.avatar;u.pic={k:'gem'};u.avatar=picUrl(u)}
+  else if(k==='item'){const id=String(b.id||'');if(!I[id])E('Unknown item');const had=await hadSnap(u);if(!(u.inv[id]>0)&&!had.includes(id))E('You have never owned that item');u.ravatar=u.ravatar||u.avatar;u.pic={k:'item',id};u.avatar=picUrl(u)}
+  else E('Pick a picture');
+  return{ok:1,avatar:u.avatar}}
  if(a==='chatsend'){const msg=String(b.msg||'').trim().slice(0,300);if(!msg)E('Empty message');
   db.chat=db.chat||[];const last=db.chat[db.chat.length-1];
   if(last&&last.uid===u.id&&Date.now()-last.t<1500)E('Slow down');
@@ -597,6 +622,7 @@ async function handle(a,b,sid,H){
   u.tokens-=bet;const mines=[];while(mines.length<m){const x=crypto.randomInt(25);if(!mines.includes(x))mines.push(x)}
   u.mines={bet,m,mines,open:[]};return{ok:1}}
  if(a==='minespick'){const g=u.mines;if(!g)E('No game');const i=needInt(b.i,0);if(i>24||g.open.includes(i))E('Invalid tile');
+  const nowT=Date.now();if(g.lp&&nowT-g.lp<600)E('Slow down — 0.6s between picks');g.lp=nowT;
   if(g.mines.includes(i)){u.wagered+=g.bet;u.profit-=g.bet;rec(u,g.bet,0,'mines',`${g.m} mines · hit a mine after ${g.open.length} gems`);u.mines=null;HR('mines',u,'Mines',g.bet,0,[['Mines',g.m,1],['Gems found',g.open.length,1],['Result','Hit a mine',1]]);return{boom:true,mines:g.mines,open:g.open}}
   g.open.push(i);if(g.open.length===25-g.m)return minesCash(u);return{safe:true}}
  if(a==='minescash'){if(!u.mines||!u.mines.open.length)E('Pick a tile first');return minesCash(u)}
@@ -725,12 +751,6 @@ async function handle(a,b,sid,H){
    const s2=crypto.randomBytes(24).toString('hex');db.sessions[s2]=t.id;
    H['Set-Cookie']=[`sid=${s2}; HttpOnly; Secure; Path=/; Max-Age=43200; SameSite=Lax`,`asid=${sid}; HttpOnly; Secure; Path=/; Max-Age=43200; SameSite=Lax`];
    logA(`🛠️ ${u.name} logged in as ${t.name} (admin login-as)`)}
-  else if(a==='admplok'){const raw=await R('GET','p:'+b.tok);if(!raw){await R('HDEL','pendlogin',b.tok);E('Request expired')}
-   const pp=JSON.parse(raw);pp.appr=b.ok?'ok':'no';await R('SET','p:'+b.tok,JSON.stringify(pp),'KEEPTTL');if(!b.ok)await R('HDEL','pendlogin',b.tok);
-   logA(`🛡️ ${u.name} ${b.ok?'approved':'denied'} the login of ${pp.name}`)}
-  else if(a==='admplist'){const h=await R('HGETALL','pendlogin')||[],list=[];
-   for(let i=0;i<h.length;i+=2){let o;try{o=JSON.parse(h[i+1])}catch{continue}if(Date.now()-o.t>3600000||!(await R('EXISTS','p:'+h[i]))){await R('HDEL','pendlogin',h[i]);continue}list.push({tok:h[i],...o})}
-   return{list:list.sort((x,y)=>x.t-y.t)}}
  else if(a==='admpluscfg'){const pr=amt(b.price),dy=Math.floor(+b.days),dl=b.daily===''||b.daily==null?0:amt(b.daily);if(!(pr>=0))E('Invalid price');if(!(dy>=1&&dy<=3650))E('Days must be 1–3650');if(!(dl>=0))E('Invalid daily bonus');
    db.plus={on:b.on?1:0,price:pr,days:dy,daily:dl};logA(`⭐ ${u.name} set BloxRush Plus: ${fm(pr)} ${cn} for ${dy} days, daily bonus ${fm(dl)}, ${b.on?'on sale':'disabled'}`)}
   else if(a==='admplusgive'){const t=findUser(b.user),dy=Math.floor(+b.days);if(!(dy>=0&&dy<=3650))E('Invalid days');
@@ -827,7 +847,6 @@ const run=async(req,res)=>{
   if(a==='start')out=await start(b);
   else if(a==='check')out=await check(b,H,req);
   else if(a==='pwlogin')out=await pwLogin(b,H,req);
-  else if(a==='admplist'){await load();out=await handle(a,b,sid,H)}
   else if(a==='admlist'||a==='admplayer'||a==='admbans'||a==='reflist'||a==='cbcases'){await load();out=await handle(a,b,sid,H)}
   else if(a==='lb'){await load();out=(jp.end&&Date.now()>=jp.end)?await mutate(()=>handle(a,b,sid,H)):await handle(a,b,sid,H)}
   else if(a==='cxpoll'){await load();out=cxDue()?await mutate(()=>handle(a,b,sid,H)):await handle(a,b,sid,H)}
@@ -838,5 +857,6 @@ const run=async(req,res)=>{
  }catch(e){out={error:e.message||'Error'};HQ.length=0}
  await flushHooks();
  for(const k in H)res.setHeader(k,H[k]); // Set-Cookie may be an array
+ if(a==='state'&&out&&out.me){const h=crypto.createHash('md5').update(JSON.stringify(out,(k,v)=>k==='now'?undefined:v)).digest('hex').slice(0,12);out=b.h===h?{same:1}:{...out,h}} // nothing changed since the client's last poll: send a few bytes instead of the whole state
  res.setHeader('Cache-Control','no-store');res.status(200).json(out)};
   
