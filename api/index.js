@@ -241,7 +241,7 @@ const E=m=>{throw Error(m)};
 const dd=x=>{try{return decodeURIComponent(x||'')}catch{return x||''}};
 const geoOf=req=>{const h=req.headers,c=dd(h['x-vercel-ip-country']),r=dd(h['x-vercel-ip-country-region']),t=dd(h['x-vercel-ip-city']);return[t,r,c].filter(Boolean).join(', ')||'unknown location'};
 
-const rj=async(u,o)=>{const r=await fetch(u,o);if(!r.ok)E('Roblox API error, try again');return r.json()};
+const rj=async(u,o={})=>{let r;try{r=await fetch(u,{signal:AbortSignal.timeout(5000),...o})}catch{E('Roblox is slow right now, try again')}if(!r.ok)E('Roblox API error, try again');return r.json()};
 const WORDS='apple tiger moon river frost ember cloud maple storm pearl cobra delta falcon jade lotus nova onyx pixel quartz raven solar tulip vivid zebra'.split(' ');
 // Amounts accept plain numbers or shorthand: 50m, 1.5b, 250k, 2t, 50,000,000
 const UNIT={k:1e3,m:1e6,mil:1e6,million:1e6,b:1e9,bil:1e9,billion:1e9,t:1e12,trillion:1e12},MAXAMT=9e15;
@@ -412,14 +412,15 @@ async function vFavs(id,games,pages=6){
 async function start(b){
  const d=await rj('https://users.roblox.com/v1/usernames/users',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({usernames:[String(b.username||'').trim()],excludeBannedUsers:true})});
  const p=d.data[0];if(!p)E('Roblox user not found');
- const have=await vFavs(p.id,VGAMES.map(g=>({p:g[0]})),20);
+ const have=await vFavs(p.id,VGAMES.map(g=>({p:g[0]})),6);
  if(!have)E('Could not read your Roblox favorites. Make sure your favorites are visible to everyone (Roblox Settings > Privacy), then try again');
  const pool=VGAMES.map((g,k)=>({p:g[0],n:g[1],k})).filter(g=>!have.has(g.k));
  if(pool.length<VNEED)E('You already have most of our verification games favorited. Unfavorite a couple and try again');
  for(let i=pool.length-1;i>0;i--){const j=crypto.randomInt(i+1);[pool[i],pool[j]]=[pool[j],pool[i]]}
  const games=pool.slice(0,VNEED).map(g=>({p:g.p,n:g.n,u:0,icon:''}));
- await Promise.all(games.map(async g=>{try{const j=await rj(`https://apis.roblox.com/universes/v1/places/${g.p}/universe`);if(j&&j.universeId)g.u=String(j.universeId)}catch{}}));
- try{const us=games.filter(g=>g.u).map(g=>g.u).join(',');if(us){const t=await rj(`https://thumbnails.roblox.com/v1/games/icons?universeIds=${us}&size=150x150&format=Png`);for(const x of t.data||[]){const g=games.find(y=>y.u===String(x.targetId));if(g&&x.imageUrl)g.icon=x.imageUrl}}}catch{}
+ await Promise.race([sleep(3500),(async()=>{ // cosmetic only (icons + universe id): never allowed to hold up the login
+  await Promise.all(games.map(async g=>{try{const j=await rj(`https://apis.roblox.com/universes/v1/places/${g.p}/universe`);if(j&&j.universeId)g.u=String(j.universeId)}catch{}}));
+  try{const us=games.filter(g=>g.u).map(g=>g.u).join(',');if(us){const t=await rj(`https://thumbnails.roblox.com/v1/games/icons?universeIds=${us}&size=150x150&format=Png`);for(const x of t.data||[]){const g=games.find(y=>y.u===String(x.targetId));if(g&&x.imageUrl)g.icon=x.imageUrl}}}catch{}})()]);
  const tok=crypto.randomBytes(16).toString('hex');
  await R('SET','p:'+tok,JSON.stringify({id:String(p.id),name:p.name,games}),'EX',600);
  return{tok,name:p.name,exp:Date.now()+600000,games:games.map(g=>({n:g.n,url:'https://www.roblox.com/games/'+g.p,icon:g.icon}))}}
