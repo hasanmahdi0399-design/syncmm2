@@ -182,7 +182,7 @@ table{width:100%;border-collapse:collapse}td,th{padding:8px 7px;text-align:left;
 .vf{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}.vf button.on{outline:2px solid var(--ac2)}
 #hd{display:inline-flex;align-items:center;gap:5px}
 @media(max-width:560px){#tt{display:none}#hd{margin-left:auto}}
-html[data-mode=ps99]{--logo:url(/logo-ps99.png);--ac1:#4aa8ff;--ac1b:#2169d8;--ac2:#bfe6ff;--glow:#4aa8ff66;--glow2:#4aa8ff88;--glow3:#4aa8ff2e;--bg:#04070d;--bg2:#09101a;--p:#0d141f;--p2:#142030;--p3:#1b2a40;--ln:#ffffff17;--tk:#7dd3fc}
+html[data-mode=ps99]{--logo:url(/logo-ps99.png);--ac1:#ff5468;--ac1b:#c4233a;--ac2:#ffe1e5;--glow:#ff546866;--glow2:#ff546888;--glow3:#3b82f62e;--bg:#050a16;--bg2:#081020;--p:#0b1426;--p2:#132038;--p3:#1b2c4a;--ln:#ffffff17;--tk:#7dd3fc}
 html[data-mode=ps99] .tok{color:#7dd3fc}
 html[data-mode=ps99] .mstage{background:radial-gradient(500px 300px at 50% 0%,#12305a55,transparent 70%),linear-gradient(180deg,#121a26,#0c1119);border-color:#22314a}
 html[data-mode=ps99] .mt:not(:disabled):hover{border-color:#7dc0ff}
@@ -883,6 +883,90 @@ button.dc{background:linear-gradient(135deg,#5865f2,#4752c4)}
 .box{box-shadow:var(--sh),inset 0 1px 0 #ffffff2e}
 .ppc:nth-child(odd){border-color:#3a2a3a}.ppc:nth-child(even){border-color:#1f3a3a}
 @media(prefers-reduced-motion:reduce){#snow{display:none}#garland i{animation:none}}
+
+/* ===== Roflips-style coinflip ===== */
+.cfstats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}.cfstats>div{background:#0d1424cc;border:1px solid #232a40;border-radius:14px;padding:12px}.cfstats b{font-size:24px;display:block}.cfstats small{color:var(--m);letter-spacing:.08em;font-size:11px}
+.cfcb{background:linear-gradient(135deg,#ffb5c7,#ff7d96)!important;color:#1a1020!important;font-weight:800}.cfcb:disabled{opacity:.45}
+.rfg{display:grid;grid-template-columns:1fr 92px;grid-template-rows:auto auto;background:#0e1424d9;border:1px solid #232a40;border-radius:14px;margin-bottom:10px;overflow:hidden}.rfg.mine{border-color:#4a3a63}
+.rfr{display:flex;align-items:center;gap:8px;padding:10px 12px;min-width:0;flex-wrap:wrap}.rfr.o{border-top:1px solid #1d2438}.rfr .av{width:34px;height:34px;border-radius:50%;flex:none}.rfn{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rfv{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;padding:8px 12px;border-left:1px solid #1d2438}.rfv small{color:var(--m);font-size:11px}.rfv b{font-size:16px}.rfg>.rfv:nth-of-type(2){border-top:1px solid #1d2438}
+.sp1{flex:1}.mxp{font-size:11px;background:#1b2036;border:1px solid #2f3753;border-radius:6px;padding:2px 7px;color:var(--m)}
+.pjoin{background:linear-gradient(135deg,#00e5a8,#00b88a)!important;color:#00251b!important;font-weight:800;padding:8px 14px;border-radius:10px}
+.ppb.wide{width:auto;height:auto;padding:5px 14px;border-radius:99px;font-size:13px;letter-spacing:.1em}
+.mdl{position:fixed;inset:0;z-index:9000;background:#02050bcc;backdrop-filter:blur(4px);display:flex;align-items:flex-end;justify-content:center;overflow:auto;padding:0}@media(min-width:700px){.mdl{align-items:center;padding:20px}}
+.mbox{position:relative;width:100%;max-width:520px;max-height:94vh;overflow:auto;background:#0b1220;border:1px solid #232a40;border-radius:22px 22px 0 0;padding:20px}@media(min-width:700px){.mbox{border-radius:22px}}.mbox.wide{max-width:760px}
+.mbox h2{margin:0 0 4px;font-size:26px}.mbox h4{margin:14px 0 8px;font-size:15px}.mx{position:absolute;right:14px;top:14px;width:36px;height:36px;border-radius:50%!important;padding:0!important;background:#141c30!important;border:1px solid #2a3350!important;box-shadow:none!important}
+.sdc2{display:grid;gap:10px}.sdc2 button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px;background:#0a1020!important;border:2px solid #222b44!important;box-shadow:none!important;color:var(--t)}.sdc2 button .mc{width:46px;height:46px}.sdc2 button small{color:var(--m);font-weight:400}
+.sdc2 button.on.h{border-color:#2f8cff!important;background:#0c1c36!important}.sdc2 button.on.t{border-color:#ff3b3b!important;background:#2a0f16!important}@media(min-width:520px){.sdc2{grid-template-columns:1fr 1fr}}
+.cfl2{max-height:260px;overflow:auto;border-radius:12px;display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.cfi{display:flex;align-items:center;gap:10px;padding:8px 10px;border:2px solid #1f2842;border-radius:12px;background:#0a1020;cursor:pointer}.cfi.on{border-color:#00e5a8;background:#0a2420}
+.cfi .ck{width:22px;height:22px;border-radius:6px;border:2px solid #34406a;display:flex;align-items:center;justify-content:center;font-size:14px;color:#00251b;flex:none}.cfi.on .ck{background:#00e5a8;border-color:#00e5a8}
+.cfi .ic{width:38px;height:38px;border-radius:9px;background:#131b30;display:flex;align-items:center;justify-content:center;flex:none}.cfi .ic img,.cfi .ic svg{max-width:32px;max-height:32px}.cfi .nn{flex:1;min-width:0;display:flex;flex-direction:column}.cfi .nn b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cfi small{color:var(--m)}.cfi .qq{color:var(--m);font-size:12px}
+.cfsum{display:flex;justify-content:space-between;align-items:center;margin:14px 0 10px;padding:12px 14px;border:1px solid #1f4a3c;background:#0a2420;border-radius:12px}.cfsum b{color:#00e5a8;font-size:20px}
+.srch{width:100%;margin-top:4px}
+.jpills{display:flex;justify-content:space-around;margin:6px 0 14px}.jvs{display:flex;justify-content:space-between;align-items:center;font-size:24px;font-weight:800;margin:6px 0}.jvs .muted{font-size:14px}.jvs .r{color:#ff6b6b}
+.jbar{position:relative;height:8px;background:#1b2338;border-radius:99px;margin:6px 0 4px}.jbar i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg,#3b82f6,#8b5cf6)}.jbar u{position:absolute;top:-4px;bottom:-4px;width:3px;background:#fff8;border-radius:2px}
+.jcols{display:grid;gap:12px;margin:12px 0}@media(min-width:640px){.jcols{grid-template-columns:1fr 1.3fr}}
+.vwcol{background:#0a1020;border:1px solid #1f2842;border-radius:14px;padding:10px;min-width:0}.vwcol h4{margin:0 0 8px;padding:2px 4px}
+.prow{display:flex;gap:10px;align-items:center;padding:7px 4px;border-top:1px solid #151d33}.prow .ic{width:38px;height:38px;display:flex;align-items:center;justify-content:center;flex:none}.prow .ic img,.prow .ic svg{max-width:36px;max-height:36px}.prow div:last-child{display:flex;flex-direction:column;min-width:0}.prow b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.prow small{color:var(--m)}
+.vwtop{display:flex;align-items:center;justify-content:space-around;gap:10px;margin:14px 0 8px}.vwav{width:130px;height:130px;border-radius:50%;border:5px solid #00e5a8!important;box-shadow:0 0 28px -4px #00e5a8}.vwc .mc{width:130px;height:130px}.vwn{text-align:center}.vwn b{display:block;font-size:22px;color:#00e5a8;margin-bottom:6px}
+.vwv{display:flex;justify-content:space-between;align-items:center;font-size:26px;font-weight:800;margin:16px 4px}.vwwin{text-align:center;padding:14px;border-radius:14px;border:1px solid #1f6b4a;background:#0c2a1e;color:#4ade80;font-size:20px;font-weight:800;margin-bottom:8px}.vwwin span{color:#f2c14e}
+.vwcols{display:grid;gap:10px;margin:12px 0}@media(min-width:560px){.vwcols{grid-template-columns:1fr 1fr}}.vwft{display:flex;justify-content:space-between;align-items:center;gap:10px}.vwh{font-family:monospace;color:var(--m);border:1px solid #2a3350;border-radius:99px;padding:6px 14px}
+/* ===== Plus profiles: cards, name fx, frames ===== */
+.pfcard{position:relative;overflow:hidden}
+.box.pfcard.pc-frost{background:radial-gradient(circle at 20% 0,#8fd0ff55,transparent 55%),linear-gradient(135deg,#0d2a4d,#12385f 60%,#0a1d38)!important}.pfcard.pc-frost::after{content:"❄ ❅ ❆ ❄ ❅";position:absolute;right:10px;top:4px;letter-spacing:10px;color:#fff6;font-size:14px;animation:fl 4s infinite alternate;pointer-events:none}
+.box.pfcard.pc-candy{background:repeating-linear-gradient(135deg,#c4233a55 0 16px,#ffffff1a 16px 32px),#2a0f16!important}.box.pfcard.pc-gold{background:linear-gradient(120deg,#3a2a05,#8a6a12 40%,#f5c54255 50%,#8a6a12 60%,#3a2a05)!important;background-size:220% 100%;animation:shn 5s linear infinite}
+.box.pfcard.pc-aurora{background:linear-gradient(120deg,#0a1a3a,#0f6b5a,#5b3fd0,#0a1a3a)!important;background-size:300% 100%;animation:shn 9s linear infinite}.box.pfcard.pc-neon{background:#070a14!important;box-shadow:inset 0 0 0 2px #00e5ff,inset 0 0 34px #00e5ff55}.box.pfcard.pc-ruby{background:radial-gradient(circle at 80% 0,#ff5468aa,transparent 60%),linear-gradient(135deg,#3b0a14,#7a1226)!important}
+.pc-neon{box-shadow:0 0 22px -6px #00e5ff}.pc-gold{box-shadow:0 0 24px -8px #f5c542}
+@keyframes shn{to{background-position:220% 0}}@keyframes fl{to{transform:translateY(5px);opacity:.5}}
+.ptitle{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.06em;padding:2px 8px;border-radius:99px;background:#ffffff1c;border:1px solid #ffffff33;vertical-align:middle}.pbio{font-style:italic;color:#dfe9ff;margin:4px 0;font-size:13px}.pbig{width:72px!important;height:72px!important}
+.nm.fx-glow{text-shadow:0 0 8px currentColor,0 0 18px currentColor}.nm.fx-rainbow{background:linear-gradient(90deg,#ff6b6b,#ffd24a,#5ee6a0,#4bb8ff,#a66bff,#ff6b6b);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:rbw 3s linear infinite}.nm.fx-sparkle::after{content:" ✨"}.nm.fx-snow::after{content:" ❄️"}.nm.fx-snow{text-shadow:0 0 8px #bfe6ff}
+@keyframes rbw{to{background-position:200% 0}}
+.av.fr-gold{box-shadow:0 0 0 2px #ffd24a,0 0 14px #ffd24a}.av.fr-ice{box-shadow:0 0 0 2px #bfe6ff,0 0 16px #6cb8ff}.av.fr-rgb{box-shadow:0 0 0 2px #f0f,0 0 14px #0ff;animation:hue 3s linear infinite}@keyframes hue{to{filter:hue-rotate(360deg)}}
+.pfopts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}.pfopts .s.on{background:linear-gradient(135deg,var(--ac1),var(--ac1b));color:#fff}.pfrow.lk{opacity:.45;pointer-events:none}.pfprev{margin:12px 0;padding:12px;border-radius:12px;background:#0006;border:1px solid #ffffff22}
+
+/* classic home + inventory */
+.qg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}.qc{display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 8px;background:#0e1424d9!important;border:1px solid #232a40!important;border-radius:14px;box-shadow:none!important;color:var(--t)}.qc:hover{border-color:var(--ac1)!important;transform:translateY(-2px)}.qc span{font-size:26px}.qc b{font-size:15px}.qc small{color:var(--m);font-weight:400;font-size:11px;text-align:center}
+.hero2 h1{font-size:clamp(24px,5vw,34px)}
+.chau{font-size:12px;color:var(--g);font-weight:700}
+.invbox{background:#0b1220e6;border:1px solid #232a40;border-radius:20px;padding:20px;max-width:760px}.invtag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.06em;color:#00e5a8;background:#00e5a822;border-radius:6px;padding:3px 8px}.invbox h2{margin:8px 0 6px;font-size:28px}.invsub{margin-bottom:14px}
+.invtools{display:flex;gap:8px;margin-bottom:12px}.invtools input{flex:1;min-width:0}.invtools .s{margin-left:auto}
+.invst{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.invst>div{background:#0a1020;border:1px solid #1d2438;border-radius:12px;padding:10px}.invst small{display:block;font-weight:700;font-size:11px}.invst b{color:#00e5a8;font-size:17px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#invl{max-height:46vh;overflow:auto}.invr{display:flex;align-items:center;gap:12px;padding:8px 4px;border-top:1px solid #151d33}.invr .ic{width:48px;height:48px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:none}.invr .ic img,.invr .ic svg{max-width:46px;max-height:46px}
+.invn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.invq{color:var(--m)}.invv{color:#00e5a8;font-weight:800;min-width:44px;text-align:right}.invm{background:none!important;box-shadow:none!important;padding:4px 8px;color:var(--m);font-size:20px}
+.invact{display:flex;gap:8px;flex-wrap:wrap;padding:6px 4px 10px}.invdep{margin-top:14px;background:linear-gradient(135deg,#00e5a8,#00b88a)!important;color:#00251b!important}
+@media(max-width:480px){.invst b{font-size:14px}}
+
+/* ===== Motion & polish ===== */
+@keyframes vin{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
+#view.enter>*{animation:vin .5s cubic-bezier(.2,.8,.2,1) both}#view.enter>*:nth-child(2){animation-delay:.06s}#view.enter>*:nth-child(3){animation-delay:.12s}#view.enter>*:nth-child(4){animation-delay:.18s}#view.enter>*:nth-child(5){animation-delay:.24s}#view.enter>*:nth-child(n+6){animation-delay:.3s}
+.qc,.hg,.rfg,.ppc,.pperk,.cfstats>div,.invr{transition:transform .2s ease,border-color .2s,box-shadow .25s,background .2s}
+.qc:hover{box-shadow:0 12px 28px -12px var(--glow2)!important}.qc:hover span{animation:wob .6s}.qc:active{transform:scale(.97)}
+.rfg:hover,.ppc:hover{transform:translateY(-2px);border-color:#3a4a78;box-shadow:0 14px 28px -16px #000}.cfstats>div:hover{transform:translateY(-2px)}.invr:hover{background:#ffffff08}
+@keyframes wob{25%{transform:rotate(-14deg) scale(1.15)}60%{transform:rotate(10deg) scale(1.1)}}
+@keyframes rfin{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
+#cfl .rfg{animation:rfin .45s cubic-bezier(.2,.8,.2,1) both}#cfl .rfg:nth-child(2){animation-delay:.06s}#cfl .rfg:nth-child(3){animation-delay:.12s}#cfl .rfg:nth-child(n+4){animation-delay:.18s}
+#cfr .ppc{animation:vin .45s both}
+button{position:relative;overflow:hidden}button:active:not(:disabled){transform:scale(.96)}
+.big::after,.pjoin::after,.cfcb::after{content:"";position:absolute;top:0;bottom:0;width:60%;left:-80%;background:linear-gradient(100deg,transparent,#ffffff55,transparent);transform:skewX(-20deg);animation:shine 3.2s ease-in-out infinite;pointer-events:none}
+@keyframes shine{0%,55%{left:-80%}100%{left:140%}}
+.pjoin{animation:jp 2.2s ease-in-out infinite}@keyframes jp{50%{box-shadow:0 0 0 6px #00e5a822,0 0 18px #00e5a866}}
+.cfcb{animation:cbp 2.6s ease-in-out infinite}@keyframes cbp{50%{box-shadow:0 0 22px -2px #ff7d96aa}}
+.mdl{animation:mfd .25s both}.mbox{animation:mup .38s cubic-bezier(.2,.9,.2,1) both}@keyframes mfd{from{opacity:0}}@keyframes mup{from{opacity:0;transform:translateY(40px) scale(.97)}}
+#toast{animation:tin .3s cubic-bezier(.2,.9,.2,1)}@keyframes tin{from{opacity:0;transform:translate(-50%,16px)}}
+.logo img,.hero2 .hl{animation:flt 4.5s ease-in-out infinite}@keyframes flt{50%{transform:translateY(-5px) rotate(-3deg)}}
+.hero2 h1{background:linear-gradient(90deg,#fff,#ffd0d6,#bfe6ff,#fff);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:rbw 7s linear infinite}
+.hero2{animation:vin .6s both}.qg .qc{animation:vin .5s both}.qg .qc:nth-child(2){animation-delay:.08s}.qg .qc:nth-child(3){animation-delay:.16s}
+.tok.pop,.pbal.pop{animation:bpop .7s ease}.tok.pop.up,.pbal.pop.up{animation-name:bup}.tok.pop.dn,.pbal.pop.dn{animation-name:bdn}
+@keyframes bup{30%{transform:scale(1.18);color:#4ade80;text-shadow:0 0 14px #4ade80}}@keyframes bdn{30%{transform:scale(.92);color:#ff6b6b}}@keyframes bpop{30%{transform:scale(1.1)}}
+.sdc2 button:hover .mc,.sdc:hover .mc{animation:cflip .8s}@keyframes cflip{to{transform:rotateY(360deg)}}
+.cfi{transition:border-color .15s,background .15s,transform .12s}.cfi:active{transform:scale(.98)}.cfi.on .ck{animation:ckp .25s}@keyframes ckp{from{transform:scale(.4)}}
+.nm.fx-rainbow,.pfcard{will-change:background-position}
+.cfetti{position:fixed;inset:0;z-index:10000;pointer-events:none;overflow:hidden}.cfetti i{position:absolute;left:50%;top:62%;border-radius:2px;animation:cft 2s cubic-bezier(.1,.6,.3,1) forwards}
+@keyframes cft{0%{transform:translate(0,0) rotate(0);opacity:1}60%{opacity:1}100%{transform:translate(var(--x),calc(var(--y) + var(--g))) rotate(var(--r));opacity:0}}
+.bxres.show.win .k{animation:wnp .8s cubic-bezier(.2,.9,.2,1)}@keyframes wnp{from{transform:scale(.3);opacity:0}60%{transform:scale(1.2)}}
+.bxres.show.lose .k{animation:shk .5s}@keyframes shk{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style></head><body><svg width="0" height="0" style="position:absolute"><defs>
 <linearGradient id="goldRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0ae"/><stop offset=".5" stop-color="#c98d14"/><stop offset="1" stop-color="#6e4506"/></linearGradient>
 <radialGradient id="goldFace" cx=".34" cy=".28" r=".85"><stop offset="0" stop-color="#ffe58f"/><stop offset=".55" stop-color="#e0a921"/><stop offset="1" stop-color="#a8700c"/></radialGradient>
@@ -929,6 +1013,13 @@ let chatOpen=false,chatSeen=0;
 const BETS=()=>PS()?[1e6,5e6,10e6,50e6,100e6,500e6]:[5,10,50,100,500,1000];
 const ICO=k=>`<svg viewBox="0 0 24 24">${{"home": "<path d=\"M3 11.5 12 4l9 7.5\"/><path d=\"M5.5 10v9.5h13V10\"/><path d=\"M10 19.5v-5h4v5\"/>", "values": "<path d=\"M3 17l5-5 4 4 8-9\"/><path d=\"M15 7h5v5\"/>", "inv": "<path d=\"M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z\"/><path d=\"M3.5 7.5 12 12l8.5-4.5M12 12v9\"/>", "ex": "<path d=\"M4 8h14l-3.5-3.5M20 16H6l3.5 3.5\"/>", "tip": "<rect x=\"3.5\" y=\"9\" width=\"17\" height=\"11\" rx=\"1.5\"/><path d=\"M12 9v11M3.5 13h17M12 9c-3.5 0-5-1-5-2.500S8.500 4 10 5c1 .7 2 4 2 4zm0 0c3.500 0 5-1 5-2.500S15.500 4 14 5c-1 .7-2 4-2 4z\"/>", "jp": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"12\" r=\"2.500\"/><path d=\"M12 3v6.500M12 14.500V21M3 12h6.500M14.500 12H21\"/>", "cf": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v10M9.500 9.500c0-1 1-1.700 2.500-1.700s2.500.7 2.500 1.800-1 1.600-2.500 2-2.500.9-2.500 2 1 1.800 2.500 1.800 2.500-.8 2.500-1.800\"/>", "bj": "<rect x=\"5\" y=\"3\" width=\"14\" height=\"18\" rx=\"2.500\"/><path d=\"M12 7.500l3.500 4.500-3.500 4.500L8.500 12z\"/>", "mine": "<path d=\"M6 4h12l3.500 5L12 21 2.500 9z\"/><path d=\"M2.500 9h19M9 4 7.500 9 12 21l4.500-12L15 4\"/>", "tw": "<path d=\"M5 21V10h14v11M3 21h18M8 10V6h3v4M13 10V6h3v4M10 21v-5h4v5\"/>", "up": "<path d=\"M12 16V4M7 9l5-5 5 5M4 20h16\"/>", "down": "<path d=\"M12 4v12M7 11l5 5 5-5M4 20h16\"/>", "pl": "<circle cx=\"12\" cy=\"8\" r=\"3.500\"/><path d=\"M5 20c0-3.500 3-6 7-6s7 2.500 7 6\"/>", "lb": "<path d=\"M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1.500A3.500 3.500 0 0 0 7.500 11M17 6h3v1.500A3.500 3.500 0 0 1 16.500 11M12 14v4M8.500 20h7\"/>", "set": "<path d=\"M4 7h10M18 7h2M4 17h2M10 17h10\"/><circle cx=\"16\" cy=\"7\" r=\"2\"/><circle cx=\"8\" cy=\"17\" r=\"2\"/>", "cb": "<rect x=\"3.5\" y=\"9.5\" width=\"17\" height=\"10.5\" rx=\"2\"/><path d=\"M3.5 13.5h17M8.500 9.500 10 5h4l1.500 4.500\"/><rect x=\"10.500\" y=\"12\" width=\"3\" height=\"3\" rx=\".6\"/>", "adm": "<path d=\"M12 3l8 3v6c0 4.500-3.300 8-8 9-4.700-1-8-4.500-8-9V6z\"/>"}[k]}</svg>`;
 const NAV=[['home','home','Home'],['values','values','Values'],['inventory','inv','Inventory'],['exchange','ex','Exchange'],['tip','tip','Tip'],['coinflip','cf','Coinflip'],['blackjack','bj','Blackjack'],['mines','mine','Mines'],['withdraw','up','Withdraw'],['deposit','down','Deposit'],['leaderboard','lb','Leaderboard'],['rewards','tip','Rewards'],['plus','tip','BloxRush Plus ⭐'],['players','pl','Players'],['settings','set','Settings'],['streamer','tip','Streamer'],['admin','adm','Admin']];
+
+// ---- motion helpers ----
+function pgEnter(){const v=$('#view');if(!v)return;v.classList.remove('enter');void v.offsetWidth;v.classList.add('enter')}
+function confettiBurst(n=90){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const c=document.createElement('div');c.className='cfetti';const cols=['#ff5468','#ffd24a','#5ee6a0','#6cb8ff','#fff','#ff8ad0'];
+ for(let i=0;i<n;i++){const e=document.createElement('i'),a=(-90+(Math.random()*120-60))*Math.PI/180,d=260+Math.random()*420;e.style.cssText=`--x:${(Math.cos(a)*d).toFixed(0)}px;--y:${(Math.sin(a)*d).toFixed(0)}px;--g:${(520+Math.random()*300).toFixed(0)}px;--r:${(Math.random()*900-450).toFixed(0)}deg;background:${cols[i%cols.length]};width:${6+Math.random()*7|0}px;height:${8+Math.random()*10|0}px;animation-delay:${(Math.random()*.15).toFixed(2)}s;animation-duration:${(1.5+Math.random()*1.1).toFixed(2)}s`;c.appendChild(e)}
+ document.body.appendChild(c);setTimeout(()=>c.remove(),3200)}
+(()=>{let last=null;setInterval(()=>{try{if(!S||!S.me)return;const t=Math.floor(S.me.tokens);if(last!==null&&t!==last){const cls=t>last?'up':'dn';document.querySelectorAll('.tok,.pbal,#bal').forEach(e=>{e.classList.remove('up','dn','pop');void e.offsetWidth;e.classList.add('pop',cls)})}last=t}catch(e){}},500)})();
 const toast=(m,ok)=>{const t=$('#toast');t.textContent=m;t.style.background=ok?'linear-gradient(135deg,#16a34a,#15803d)':'';t.style.display='block';clearTimeout(t._);t._=setTimeout(()=>t.style.display='none',2500)};
 let FRU=0;
 const api=async(a,b={})=>{if(!['state','cxpoll','lb','history','psearch','profile','reflist','stonkstick','cbcases'].includes(a))FRU=Date.now();try{const r=await fetch('/api/'+a,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...b,gm:MODE,fr:Date.now()-FRU<5000?1:0})});let j;try{j=await r.json()}catch{j={error:`Server returned an invalid response (${r.status})`}}if(!r.ok&&!j.error)j.error=`Request failed (${r.status})`;if(j.error)toast(j.error);return j}catch(e){const j={error:'Network error: '+(e&&e.message?e.message:'request failed')};toast(j.error);return j}};
@@ -997,7 +1088,7 @@ function shell(){const m=S.me;$('#app').innerHTML=`<aside id="sb"><div class="lo
 const sb=o=>{$('#sb').classList.toggle('open',!!o);$('#ov').classList.toggle('show',!!o)};
 async function impBack(){const r=await api('admreturn');if(r.ok)location.reload()}
 function head(){const ib=$('#impbar');if(S.me.imp&&!ib){const d=document.createElement('div');d.id='impbar';d.innerHTML='<span>🔑 Admin: you are logged in as <b>'+esc(S.me.name)+'</b></span><button onclick="impBack()">Return to admin</button>';document.body.appendChild(d)}else if(!S.me.imp&&ib)ib.remove();const t=(cfg.hide?'••••':fmt(S.me.tokens))+' '+CI();if($('#hd'))$('#hd').innerHTML=t;if($('#sbt'))$('#sbt').innerHTML=t}
-function go(t,np){if(!NAV.some(x=>x[0]===t)||(t==='admin'&&!(S&&S.me&&S.me.admin))||(t==='streamer'&&!(S&&S.me&&S.me.streamer)))t='home';const was=tab;tab=t;if(!np){try{const u=t==='home'?'/':'/'+t;if(location.pathname!==u)history.pushState(null,'',u)}catch(e){}}sel={};q='';sb(0);const n=NAV.find(x=>x[0]===t);if(GAMES.includes(t)&&was!==t)splash(n[2]);document.querySelectorAll('#nv button').forEach(b=>b.classList.toggle('on',b.id==='t_'+t));ngFor(t);$('#tt').textContent=n[2];const my=++nav;
+function go(t,np){if(!NAV.some(x=>x[0]===t)||(t==='admin'&&!(S&&S.me&&S.me.admin))||(t==='streamer'&&!(S&&S.me&&S.me.streamer)))t='home';const was=tab;tab=t;if(!np){try{const u=t==='home'?'/':'/'+t;if(location.pathname!==u)history.pushState(null,'',u)}catch(e){}}sel={};q='';sb(0);pgEnter();const n=NAV.find(x=>x[0]===t);if(GAMES.includes(t)&&was!==t)splash(n[2]);document.querySelectorAll('#nv button').forEach(b=>b.classList.toggle('on',b.id==='t_'+t));ngFor(t);$('#tt').textContent=n[2];const my=++nav;
  $('#view').innerHTML=`<div class="ld"><div class="sp"></div><span class="muted">Loading ${n[2]}…</span></div>`;
  setTimeout(async()=>{if(my!==nav)return;await load();if(my===nav)render()},350)}
 const render0=()=>{({home:rHome,values:rValues,inventory:rInv,exchange:rEx,jackpot:rJP,coinflip:rCf,blackjack:rBj,mines:rMines,towers:rTw,upgrader:rUp,colordice:rCd,roulette:rRl,crash:rCrash,dice:rDice,rps:rRps,plinko:rPlinko,casebattles:rCb,stonks:rStonks,tip:rTip,withdraw:rWd,deposit:rDep,leaderboard:rLb,rewards:rRew,plus:rPlus,players:rPl,settings:rSet,streamer:rStr,admin:rAdm})[tab]($('#view'))};
@@ -1025,7 +1116,7 @@ async function pLoad(){if(!pTarget||!$('#pprof'))return;const id=pTarget,r=await
 function openP(id){pTarget=String(id);pprof=null;if(tab!=='players')go('players');else{pProf();pRes();pLoad()}}
 function pProf(){const e=$('#pprof');if(!e)return;const p=pprof;if(!p){e.innerHTML=pTarget?'<div class="box"><div class="ld" style="padding:30px 0"><div class="sp"></div></div></div>':'';return}
  const st=(l,x,c='')=>`<div class="mchip" style="text-align:left;padding:10px 12px"><small>${l}</small><b class="${c}">${x}</b></div>`,pc=p.profit<0?'':'g',nw=p.balance+p.invValue;
- e.innerHTML=`<div class="box"><div class="row" style="margin:0 0 14px;gap:14px"><img class="av" src="${p.avatar}" alt="" style="width:64px;height:64px"><div style="flex:1;min-width:0"><h3 style="margin:0">${roleTag(p.role)}${rkTag(p.rk&&p.rk.k)}${esc(p.name)} <span style="color:${p.online?'var(--g)':'var(--m)'};font-size:12px;font-weight:600">● ${p.online?'Online':'Seen '+ago(p.lastSeen)}</span></h3><div class="muted" style="font-size:12px">Roblox ID ${p.id} · <a href="https://www.roblox.com/users/${p.id}/profile" target="_blank" rel="noopener" style="color:var(--ac2)">Roblox profile</a></div>${p.discord?`<a class="dcchip ${p.role==='streamer'?'st':''}" href="https://discord.com/users/${esc(p.discord.id)}" target="_blank" rel="noopener"><img src="${esc(p.discord.avatar)}" alt="">${esc(p.discord.name)}</a>`:''}</div>${p.id!==S.me.id?`<button class="s" onclick="tipTo='${p.name}';go('tip')">Tip</button>`:''}</div>
+ e.innerHTML=`<div class="box pfcard pc-${(p.pf&&p.pf.card)||'none'}"><div class="row" style="margin:0 0 14px;gap:14px">${avx(p.avatar,p.pf,'pbig')}<div style="flex:1;min-width:0"><h3 style="margin:0">${roleTag(p.role)}${rkTag(p.rk&&p.rk.k)}${nmx(p.name,p.pf)}${p.pf&&p.pf.title?` <span class="ptitle">${esc(p.pf.title)}</span>`:''} <span style="color:${p.online?'var(--g)':'var(--m)'};font-size:12px;font-weight:600">● ${p.online?'Online':'Seen '+ago(p.lastSeen)}</span></h3>${p.pf&&p.pf.bio?`<div class="pbio">“${esc(p.pf.bio)}”</div>`:''}<div class="muted" style="font-size:12px">Roblox ID ${p.id} · <a href="https://www.roblox.com/users/${p.id}/profile" target="_blank" rel="noopener" style="color:var(--ac2)">Roblox profile</a></div>${p.discord?`<a class="dcchip ${p.role==='streamer'?'st':''}" href="https://discord.com/users/${esc(p.discord.id)}" target="_blank" rel="noopener"><img src="${esc(p.discord.avatar)}" alt="">${esc(p.discord.name)}</a>`:''}</div>${p.id!==S.me.id?`<button class="s" onclick="tipTo='${p.name}';go('tip')">Tip</button>`:''}</div>
  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px">
  ${st(PS()?'Gems':'Tokens',fmt(p.balance)+' '+CI(),'tok')}${st('Inventory value',fmt(p.invValue))}${st('Net worth',fmt(nw))}
  ${st('Total wagered',fmt(p.wagered)+' '+CI())}${st('Total profit',(p.profit>=0?'+':'−')+fmt(Math.abs(p.profit))+' '+CI(),pc)}${st('Wager rank',p.rank?'#'+p.rank+' <span class="muted" style="font-size:11px">of '+p.players+'</span>':'—')}
@@ -1036,21 +1127,22 @@ function pProf(){const e=$('#pprof');if(!e)return;const p=pprof;if(!p){e.innerHT
 
 function rValues(v){v.innerHTML=`<div class="box"><h3>Titanic &amp; Huge Values <span class="muted">— RAP in gems</span></h3>${PS()?`<div class="vf">${[['all','All'],['titanic','Titanic'],['huge','Huge']].map(x=>`<button class="s ${vf===x[0]?'on':''}" onclick="vf='${x[0]}';rValues($('#view'))">${x[1]}</button>`).join('')}</div>`:''}${srch('vl')}<div class="grid" id="g"></div></div>`;vl()}
 function vl(){$('#g').innerHTML=filt([...S.items].filter(i=>vf==='all'||i.rarity===vf).sort((a,b)=>b.value-a.value)).map(i=>card(i)).join('')||'<p class="muted">Nothing found.</p>'}
-const HCATS=[['versus','⚔️','Versus','Play against other players',[['coinflip','cf','Coinflip','Normal or progressive'],]],
+const HCATS=[['versus','⚔️','Versus','Play against other players',[['coinflip','cf','Coinflip','3 coins · best side wins'],]],
  ['arcade','🕹️','Arcade','Fast solo games',[['mines','mine','Mines','Dodge the bombs'],]],
  ['table','🎴','Table','Classic casino',[['blackjack','bj','Blackjack','Beat the dealer'],]]];
 let hcat='all';
 function hcatSet(c){hcat=c;const e=$('#hgw');if(e)e.innerHTML=hgames()}
 function hgames(){const cats=HCATS.filter(c=>hcat==='all'||hcat===c[0]);let k=0;
  return `<div class="hfil">${[['all','All']].concat(HCATS.map(c=>[c[0],c[1]+' '+c[2]])).map(x=>`<button class="${hcat===x[0]?'on':''}" onclick="hcatSet('${x[0]}')">${x[1]}</button>`).join('')}</div>`+cats.map(c=>`<div class="hcat"><div class="hch"><b>${c[2]}</b><span>${c[3]}</span></div><div class="hgames">${c[4].map(x=>`<button class="hg" style="--i:${k++}" onclick="go('${x[0]}')"><span class="hgi">${ICO(x[1])}</span><b>${x[2]}</b><span>${x[3]}</span><u>Play →</u></button>`).join('')}</div></div>`).join('')}
-function hero(){const m=S.me,d=S.day||{n:0,wag:0};
- return `<div class="hero2"><i class="au a1"></i><i class="au a2"></i><div class="hr-in"><img class="hl" src="${LG()}" alt=""><div class="hr-t"><span class="hr-tag"><i></i>LIVE · ${(S.online||[]).length} online</span><h1>${BRAND()}</h1><p>Welcome back, <b>${m.name}</b></p></div><div class="hb2"><small>Your balance</small><b class="tok">${fmt(m.tokens)} ${CI()}</b><div class="hb2b"><button onclick="go('deposit')">＋ Deposit</button><button class="s" onclick="go('withdraw')">Withdraw</button></div></div></div></div>
-<div class="hst"><div><em>👥</em><small>Online</small><b>${(S.online||[]).length}</b></div><div><em>🎮</em><small>Games today</small><b>${d.n.toLocaleString()}</b></div><div><em>💰</em><small>Wagered today</small><b>${fmt(d.wag)}</b></div></div>
-<div id="hgw">${hgames()}</div>`}
-function rHome(v){const on=S.online||[],am=S.activeMines||[],j=S.jp,d=S.day||{n:0,wag:0,top:[],most:[],best:null};
- const live=[];if(j&&j.players.length)live.push(`<div class="stat"><span>🎰 Jackpot</span><b>${fmt(j.total)} · ${j.players.length} players</b></div>`);am.forEach(x=>live.push(`<div class="stat"><span><img class="av" src="${x.avatar}" alt="">${x.name} — Mines</span><b>${x.open}/${25-x.m} · ${fmt(x.bet)}${CI()}</b></div>`));
- v.innerHTML=`${hero()}<div class="hcols"><div class="box hbox"><h3>🟢 Online now <span class="muted">(${on.length})</span></h3><div class="hon">${on.slice(0,24).map(u=>`<button class="hou" title="${esc(u.name)}" onclick="openP('${u.id}')"><img class="av" src="${u.avatar}" alt=""><span>${esc(u.name)}</span></button>`).join('')||'<p class="muted">Just you.</p>'}</div></div>
-<div class="box hbox"><h3>🎲 Live games</h3>${live.join('')||'<p class="muted" style="margin:6px 0">Nothing running right now.</p>'}</div></div>${homeExtra()}`}
+function hero(){const m=S.me;
+ return `<div class="hero2"><i class="au a1"></i><i class="au a2"></i><div class="hr-in"><img class="hl" src="${LG()}" alt=""><div class="hr-t"><h1>Welcome to ${BRAND()}!</h1><p>Flip coins, dodge snowballs and win pets — good luck, <b>${esc(m.name)}</b> 🎄</p></div><div class="hb2"><small>Your balance</small><b class="tok">${fmt(m.tokens)} ${CI()}</b><div class="hb2b"><button onclick="go('deposit')">＋ Deposit</button><button class="s" onclick="go('withdraw')">Withdraw</button></div></div></div></div>
+<div class="qg"><button class="qc" onclick="go('coinflip')"><span>🪙</span><b>Coinflip</b><small>3 coins · best side wins</small></button><button class="qc" onclick="go('mines')"><span>⛄</span><b>Mines</b><small>Dodge the snowballs</small></button><button class="qc" onclick="go('blackjack')"><span>🃏</span><b>Blackjack</b><small>Beat the dealer</small></button></div>`}
+function rHome(v){const d=S.day||{n:0,wag:0},P=S.plus||{};
+ const tips=['Pets are valued by RAP — check the Values page before you flip.','Coinflip joins must be within ±10% of the creator’s value.','Wager your rewards to unlock them — the wager lock keeps things fair.','Rank up for more rakeback on every single bet.'],tip=tips[Math.floor(Date.now()/36e5)%tips.length];
+ v.innerHTML=`${hero()}<div class="hcols"><div class="box hbox"><h3>📖 How it works</h3><div class="stat"><span>1️⃣ Deposit pets or gems</span><b></b></div><div class="stat"><span>2️⃣ Pick a game and play</span><b></b></div><div class="stat"><span>3️⃣ Withdraw your winnings</span><b></b></div><p class="muted" style="margin:10px 0 0">💡 ${tip}</p></div>
+ <div class="box hbox"><h3>✨ Why ${BRAND()}</h3><div class="stat"><span>🎲 Fair 3-coin flips</span><b></b></div><div class="stat"><span>⚡ Fast deposits &amp; withdrawals</span><b></b></div><div class="stat"><span>💸 Rakeback on every bet</span><b></b></div><div class="stat"><span>🎁 Rewards &amp; promo codes</span><b></b></div></div></div>
+ ${P.on?`<div class="box hbox plusbox" style="cursor:pointer" onclick="go('plus')"><h3>⭐ BloxRush <span class="plusg">PLUS</span></h3><p class="muted" style="margin:0">Lower coinflip tax, extra rakeback, daily bonus, custom profile cards &amp; more.</p></div>`:''}
+ ${homeExtra()}`}
 function homeExtra(){const d=S.day||{n:0,wag:0,top:[],most:[],best:null},rows=(l,sign)=>l.length?l.map((u,i)=>`<div class="stat"><span>${i+1}. <img class="av" src="${u.avatar}" alt="">${u.name}</span><b class="${sign?'g':''}">${sign?'+':''}${fmt(u.v)} ${CI()}</b></div>`).join(''):'<p class="muted" style="margin:6px 0">Nothing yet today — be the first.</p>';
  const cf=((S.cf&&S.cf.recent)||[]).slice(-4).reverse(),jl=S.jp&&S.jp.last;
  return `<div class="hcols"><div class="box hbox"><h3>🏆 Top winnings today <span class="muted">(profit)</span></h3>${rows(d.top,1)}</div>
@@ -1061,7 +1153,15 @@ const owned=()=>S.items.filter(i=>S.me.inv[i.id]).map(i=>({...i,q:S.me.inv[i.id]
 function pick(id){sel[id]=(sel[id]||0)+1;if(sel[id]>(S.me.inv[id]||0))delete sel[id];render()}
 const selCard=i=>card(i,`<small class="muted"> ${sel[i.id]?sel[i.id]+'/':'x'}${i.q}</small>`,sel[i.id]?'sel':'',`onclick="pick('${i.id}')"`);
 const selVal=()=>Object.entries(sel).reduce((s,[k,n])=>s+byId(k).value*n,0);
-function rInv(v){v.innerHTML=`<div class="box"><h3>Inventory</h3><div class="stat"><span>Total item value</span><b>${fmt(S.me.invValue)}</b></div><div class="stat"><span>Gems</span><b class="tok">${fmt(S.me.tokens)} ${CI()}</b></div></div><div class="grid">${owned().map(i=>card(i,` <small class="muted">x${i.q}</small>`)).join('')||'<p class="muted">Empty.</p>'}</div>`}
+let invQ='',invS='val',invMenu='';
+function rInv(v){const own=owned(),tot=own.reduce((n,i)=>n+i.q,0),top=own.slice().sort((a,b)=>b.value-a.value)[0];
+ v.innerHTML=`<div class="invbox"><span class="invtag">INVENTORY</span><h2>My Inventory</h2><div class="invsub"><b>${esc(S.me.name)}</b><br><span class="muted">${tot} Items • ${fmt(S.me.invValue)} Value</span></div>
+ <div class="invtools"><input id="invq" placeholder="Search items" value="${esc(invQ)}" oninput="invQ=this.value;invList()"><select onchange="invS=this.value;invList()"><option value="val" ${invS==='val'?'selected':''}>Value ↓</option><option value="valu" ${invS==='valu'?'selected':''}>Value ↑</option><option value="name" ${invS==='name'?'selected':''}>Name</option><option value="qty" ${invS==='qty'?'selected':''}>Quantity</option></select><button class="s" onclick="invQ='';invS='val';rInv($('#view'))">Clear</button></div>
+ <div class="invst"><div><small>Items</small><b>${tot}</b></div><div><small>Total Value</small><b>${fmt(S.me.invValue)}</b></div><div><small>Highest Value Item</small><b>${top?esc(top.name):'—'}</b></div></div>
+ <div id="invl"></div><button class="big invdep" onclick="go('deposit')">＋ Deposit more</button></div>`;invList()}
+function invList(){const e=$('#invl');if(!e)return;const q=invQ.toLowerCase();let l=owned().filter(i=>!q||i.name.toLowerCase().includes(q));
+ l.sort((a,b)=>invS==='valu'?a.value-b.value:invS==='name'?a.name.localeCompare(b.name):invS==='qty'?b.q-a.q:b.value-a.value);
+ e.innerHTML=l.map(i=>`<div class="invr"><div class="ic">${ic(i)}</div><b class="invn">${esc(i.name)}</b><span class="invq">${i.q}x</span><span class="invv">${fmt(i.value)}</span><button class="invm" onclick="invMenu=invMenu==='${i.id}'?'':'${i.id}';invList()">⋮</button></div>${invMenu===i.id?`<div class="invact"><button class="s" onclick="sell('${i.id}')">Exchange 1 for ${fmt(i.value*.9)} ${CN()}</button><button class="s" onclick="go('deposit')">Deposit more</button></div>`:''}`).join('')||'<p class="muted" style="padding:14px">No items. Deposit some pets to get started!</p>'}
 function rEx(v){v.innerHTML=`<div class="box"><h3>Exchange pets for gems <span class="muted">— 90% in ${CN()}</span></h3><div class="grid">${owned().map(i=>card(i,`<small class="muted"> x${i.q} · ${fmt(i.value*.9)}${CI()}</small><button style="width:100%;margin-top:6px" onclick="sell('${i.id}')">Exchange 1</button>`)).join('')||'<p class="muted">Nothing to sell.</p>'}</div></div>
 <div class="box"><h3>Buy pets <span class="muted">— 110%</span></h3><div class="grid">${S.items.filter(i=>S.shop[i.id]).map(i=>card(i,`<small class="muted"> stock ${S.shop[i.id]} · ${fmt(Math.ceil(i.value*1.1))}${CI()}</small><button style="width:100%;margin-top:6px" onclick="buy('${i.id}')">Buy 1</button>`)).join('')||'<p class="muted">Shop is empty.</p>'}</div></div>`}
 async function sell(id){await api('sell',{item:id,qty:1});await load();if(tab==='exchange')render()}async function buy(id){await api('buy',{item:id,qty:1});await load();if(tab==='exchange')render()}
@@ -1203,10 +1303,23 @@ function rRew(v){const m=S.me,w=m.rw||{rb:0,rbT:0,ref:0,refT:0,pr:.01,pb:.005,by
   <button class="big" style="margin:0" ${w.rb>=1?'':'disabled'} onclick="rwClaim('rb')">Claim rakeback</button></div>
  <div class="box"><h3>🤝 Referrals</h3><p style="margin:0;font-weight:700">Referrals are paused for now 🔒</p>${w.ref>=1?`<p class="muted" style="margin:10px 0 8px">You still have <b style="color:var(--t)">${fmt(w.ref)} ${CI()}</b> in earlier referral earnings.</p><button class="big" style="margin:0" onclick="rwClaim('ref')">Claim earlier earnings</button>`:''}</div></div>`}
 async function rwClaim(k){const r=await api('rwclaim',{k});if(r&&r.ok){toast(r.msg,1);await load();if(tab==='rewards')rRew($('#view'))}}
+
+let pfd=null;
+function pfBox(){const m=S.me,P=S.plus||{},on=m.pf!==null&&m.pf!==undefined&&P.exp>Date.now();if(!pfd)pfd={card:(m.pf&&m.pf.card)||'frost',fx:(m.pf&&m.pf.fx)||'none',frame:(m.pf&&m.pf.frame)||'none',bio:(m.pf&&m.pf.bio)||'',title:(m.pf&&m.pf.title)||''};
+ const opt=(k,list)=>list.map(x=>`<button class="s ${pfd[k]===x[0]?'on':''}" onclick="pfd.${k}='${x[0]}';rSet($('#view'))">${x[1]}</button>`).join('');
+ const act=P.exp>Date.now();
+ return `<div class="box pfcard pc-${pfd.card}"><h3>✨ Custom profile <span class="plusg">PLUS</span></h3>${act?'':'<p class="muted" style="margin-top:-6px">Get <a href="#" onclick="go(\'plus\');return false" style="color:var(--ac2)">BloxRush Plus</a> to unlock custom cards, name effects and avatar frames.</p>'}
+ <div class="pfrow ${act?'':'lk'}"><label class="lb">Profile card</label><div class="pfopts">${opt('card',[['frost','❄️ Frost'],['candy','🍬 Candy'],['gold','👑 Gold'],['aurora','🌌 Aurora'],['neon','⚡ Neon'],['ruby','🔴 Ruby']])}</div>
+ <label class="lb">Name effect</label><div class="pfopts">${opt('fx',[['none','None'],['glow','Glow'],['rainbow','Rainbow'],['sparkle','Sparkle ✨'],['snow','Snow ❄️']])}</div>
+ <label class="lb">Avatar frame</label><div class="pfopts">${opt('frame',[['none','None'],['gold','Gold'],['rgb','RGB'],['ice','Ice']])}</div>
+ <label class="lb">Title</label><input maxlength="24" placeholder="e.g. Snow King" value="${esc(pfd.title)}" oninput="pfd.title=this.value"><label class="lb">Bio</label><input maxlength="90" placeholder="Say something cool…" value="${esc(pfd.bio)}" oninput="pfd.bio=this.value">
+ <div class="pfprev"><small class="muted">Preview</small><div class="row" style="gap:12px">${avx(m.avatar,pfd,'pbig')}<div><b style="font-size:17px">${nmx(m.name,pfd)}</b>${pfd.title?` <span class="ptitle">${esc(pfd.title)}</span>`:''}<div class="pbio">${esc(pfd.bio)}</div></div></div></div>
+ <button class="big" ${act?'':'disabled'} onclick="pfSave()">Save profile</button></div></div>`}
+async function pfSave(){const r=await api('profset',pfd);if(r.ok){toast('Profile saved',1);pfd=null;await load();if(tab==='settings')render()}else if(r.error)toast(r.error)}
 function rSet(v){const m=S.me,sw=(k,t,d)=>`<label class="swr"><span><b>${t}</b><small>${d}</small></span><span class="sw"><input type="checkbox" ${cfg[k]?'checked':''} onchange="sc('${k}',this.checked)"><i></i></span></label>`;
  v.innerHTML=`<div class="setg">
- <div class="box prof"><img src="${esc(m.avatar)}" alt=""><div><h3 style="margin:0">${roleTag(m.role)}${rkTag(m.rk&&m.rk.k)}${esc(m.name)}</h3><div class="muted">Roblox ID <b style="color:var(--t)">${m.id}</b> <button class="s tiny" onclick="navigator.clipboard&&navigator.clipboard.writeText('${m.id}');toast('ID copied',1)">Copy</button></div><div class="pbal">${fmt(m.tokens)} ${CI()} <small>gems</small></div></div></div>
- <div class="box rdmbox"><h3>🎟️ Redeem code</h3><p class="muted" style="margin:-6px 0 12px">Redeem exclusive codes given out by admin/streamers</p>
+ <div class="box prof pfcard pc-${(m.pf&&m.pf.card)||'none'}">${avx(m.avatar,m.pf)}<div><h3 style="margin:0">${roleTag(m.role)}${rkTag(m.rk&&m.rk.k)}${nmx(m.name,m.pf)}</h3>${m.pf&&m.pf.title?`<div class="ptitle">${esc(m.pf.title)}</div>`:''}<div class="muted">Roblox ID <b style="color:var(--t)">${m.id}</b> <button class="s tiny" onclick="navigator.clipboard&&navigator.clipboard.writeText('${m.id}');toast('ID copied',1)">Copy</button></div><div class="pbal">${fmt(m.tokens)} ${CI()} <small>gems</small></div></div></div>
+ ${pfBox()}<div class="box rdmbox"><h3>🎟️ Redeem code</h3><p class="muted" style="margin:-6px 0 12px">Redeem exclusive codes given out by admin/streamers</p>
   <div class="row"><input id="rdm" placeholder="Enter code" maxlength="32" autocomplete="off" autocapitalize="characters" style="flex:1;min-width:0;text-transform:uppercase;letter-spacing:.12em;font-weight:700" onkeydown="if(event.key==='Enter')redeem()"><button id="rdmb" onclick="redeem()">Redeem</button></div>
   <div id="rdmm" class="rdm ${RDM?(RDM.ok?'ok':'bad'):''}">${RDM?esc(RDM.t):''}</div>
   <small class="muted">PS99 codes only work on the PS99 side of the site.</small></div>
@@ -1437,19 +1550,19 @@ const rkA=n=>{n=Math.floor(n);return n>=1e9?+(n/1e9).toFixed(2)+'B':n>=1e6?+(n/1
 // Progress box. r = rank info from the server ({k,n,b,p (gems wagered),next,tiers}). Works for yourself and for other players' profiles.
 function rkBox(r,self){if(!r)return '';const nx=r.next,pc=nx?Math.floor(nx.pct*1000)/10:100,k=r.k||'';
  const head=r.k?`<span class="rkn">${rkTag(k)}</span><span class="rkb">${pctTxt(r.rb)} rakeback</span>`:`<span class="rkn muted">No rank yet</span>`;
- const need=nx?`<p class="rkc">${self?'You need':'Needs'} <b>${rkA(nx.needG)} gems</b> wagered on PS99 to reach ${rkTag(nx.k)} <span style="color:var(--m)">(${rkA(nx.g)} gems / ${rkT(nx.t)} tokens total)</span></p>`:`<p class="rkc">👑 Max rank reached.</p>`;
+ const need=nx?`<p class="rkc">${self?'You need':'Needs'} <b>${rkA(nx.needG)} gems</b> wagered to reach ${rkTag(nx.k)}</p>`:`<p class="rkc">👑 Max rank reached.</p>`;
  return `<div class="box rkbox k-${k||'none'}"><h3 style="margin:0 0 8px">Rank</h3><div class="rktop">${head}${nx?`<span class="muted" style="font-size:12px">Next: ${rkTag(nx.k)} · ${pc}%</span>`:''}</div>
   ${nx?`<div class="rkbar"><i style="width:${Math.max(2,pc)}%"></i></div>`:''}${need}
-  <p class="rkc" style="margin-top:6px">Total wagered — PS99: <b>${rkA(r.p)} gems</b>.</p>
-  ${self?`<table class="rkt"><tr><th>Rank</th><th>PS99 wagered</th><th>Rakeback</th></tr>${(r.tiers||[]).map(t=>`<tr class="${t.k===k?'me':''}"><td>${rkTag(t.k)}</td><td>${rkA(t.g)} gems</td><td>${rkT(t.t)} tokens</td><td>${pctTxt(t.rb)}</td></tr>`).join('')}</table><p class="rkc" style="margin-top:6px">Rakeback is what you earn back on your own bets.</p>`:''}</div>`}
+  <p class="rkc" style="margin-top:6px">Total wagered: <b>${rkA(r.p)} gems</b>.</p>
+  ${self?`<table class="rkt"><tr><th>Rank</th><th>Wagered</th><th>Rakeback</th></tr>${(r.tiers||[]).map(t=>`<tr class="${t.k===k?'me':''}"><td>${rkTag(t.k)}</td><td>${rkA(t.g)} gems</td><td>${pctTxt(t.rb)}</td></tr>`).join('')}</table><p class="rkc" style="margin-top:6px">Rakeback is what you earn back on your own bets.</p>`:''}</div>`}
 function roleTag(r){return r==='owner'?'<span class="rtag rt-owner">[Owner 👑]</span>':r==='admin'?'<span class="rtag rt-admin">[Admin]</span>':r==='streamer'?'<span class="rtag rt-streamer">[Streamer]</span>':r==='plus'?'<span class="rtag rt-plus">[PLUS ⭐]</span>':''}
 async function dcLink(){const r=await api('dclink');if(r&&r.url)location.href=r.url}
 async function dcUnlink(){if(!confirm('Unlink your Discord account?'))return;const r=await api('dcunlink');if(r&&r.ok){toast('Discord unlinked',1);await load();if(tab==='settings'&&$('#view'))rSet($('#view'))}}
 function chatToggle(){chatOpen=!chatOpen;const p=$('#chatpanel'),b=$('#chatbtn');if(!p)return;p.classList.toggle('open',chatOpen);if(chatOpen){if(b)b.classList.remove('alert');chatRender()}}
 function chatRender(){const p=$('#chatpanel');if(!p)return;const c=S.chat||[];chatSeen=c.length?c[c.length-1].id:0;
- if(!$('#chatmsgs')){p.innerHTML=`<div style="padding:10px 12px;border-bottom:1px solid var(--ln);font-weight:700">Site chat</div><div id="chatmsgs"></div><div id="chatin"><input id="cmi" placeholder="Message…" onkeydown="if(event.key==='Enter')chatSend()"><button onclick="chatSend()">Send</button></div>`;rainKey=''}
- const box=$('#chatmsgs'),bot=box.scrollHeight-box.scrollTop-box.clientHeight<40||!box.dataset.n;
- box.innerHTML=c.map(m=>m.sys?`<div class="cmsg sys">${m.msg.replace(/</g,'&lt;')}</div>`:`<div class="cmsg">${roleTag(m.r)}${rkTag(m.k)}<b style="cursor:pointer" onclick="chatOpen&&chatToggle();openP('${m.uid}')">${esc(m.name)}:</b> ${m.msg.replace(/</g,'&lt;')}</div>`).join('')||'<p class="muted">No messages yet.</p>';
+ if(!$('#chatmsgs')){p.innerHTML=`<div style="padding:10px 12px;border-bottom:1px solid var(--ln);font-weight:700;display:flex;justify-content:space-between;align-items:center"><span>Site chat</span><span id="chau" class="chau">Active Users : (${(S.online||[]).length})</span></div><div id="chatmsgs"></div><div id="chatin"><input id="cmi" placeholder="Message…" onkeydown="if(event.key==='Enter')chatSend()"><button onclick="chatSend()">Send</button></div>`;rainKey=''}
+ const au=$('#chau');if(au)au.textContent='Active Users : ('+(S.online||[]).length+')';const box=$('#chatmsgs'),bot=box.scrollHeight-box.scrollTop-box.clientHeight<40||!box.dataset.n;
+ box.innerHTML=c.map(m=>m.sys?`<div class="cmsg sys">${m.msg.replace(/</g,'&lt;')}</div>`:`<div class="cmsg">${roleTag(m.r)}${rkTag(m.k)}<b style="cursor:pointer" onclick="chatOpen&&chatToggle();openP('${m.uid}')">${nmx(m.name,m.pf)}:</b> ${m.msg.replace(/</g,'&lt;')}</div>`).join('')||'<p class="muted">No messages yet.</p>';
  box.dataset.n=1;if(bot)box.scrollTop=box.scrollHeight}
 async function chatSend(){const i=$('#cmi');if(!i||!i.value.trim())return;i.disabled=true;await api('chatsend',{msg:i.value});i.value='';i.disabled=false;await load();if(chatOpen)chatRender();const ni=$('#cmi');if(ni)ni.focus()}
 function chatTick(){const c=S.chat||[],btn=$('#chatbtn');if(!btn)return;if(chatOpen)chatRender();else if(c.length&&c[c.length-1].id!==chatSeen)btn.classList.add('alert')}
@@ -1487,42 +1600,63 @@ const ppTh=(its,tk)=>{const a=[];if(tk)a.push(`<div class="ppth" title="${fmt(tk
 const ppRow=(p,side,items,tk,val,win)=>`<div class="pprow ${win?'win':''}"><img class="av" src="${esc(p.avatar||'')}" alt=""><div class="ppn"><b>${esc(p.name)}</b>${sideB(side)}</div>${ppTh(items,tk)}<div class="ppv">${fmt(val)}</div></div>`;
 const ppDots=fl=>`<div class="ppfl">${(fl||[]).map(x=>`<i class="${x==='heads'?'h':'t'}">${x==='heads'?'H':'T'}</i>`).join('')}</div>`;
 const cfOffer=()=>selVal()+cfTok;
-function cfGameRow(g){const mine=g.c.id===S.me.id,[lo,hi]=cfRange(g.value),oppo=g.side==='heads'?'tails':'heads';
- const btn=mine?`<button class="botbtn" onclick="cfCallBot(${g.id})">Call BloxRushBot</button><button class="s" onclick="cfCancel(${g.id})">Cancel</button>`:`<button class="pjoin" onclick="cfJoinOpen(${g.id})">Join as ${oppo==='heads'?'Heads':'Tails'}</button>`;
- return `<div class="ppc ${mine?'mine':''}">${ppRow(g.c,g.side,g.items,g.tokens,g.value)}<div class="ppmid">${coinM(g.side)}<b class="g">${fmt(g.value)}</b><span class="muted">${esc(g.c.name)} · ${g.side==='heads'?'Heads':'Tails'}</span></div><div class="pprow empty"><div class="ppwait"><span></span>Waiting for opponent · ${oppo==='heads'?'Heads':'Tails'} · ${fmt(lo)} – ${fmt(hi)}</div></div><div class="ppbt">${btn}</div></div>`}
-function cfRecentRow(g){const cw=g.winner.id===g.c.id,tot=(g.cValue||0)+(g.jValue||0);
- return `<div class="ppc done">${ppRow(g.c,g.cSide,g.cItems,g.cTokens,g.cValue,cw)}<div class="ppmid">${coinM(g.result)}<b class="g">${fmt(g.won)}</b><span class="ppwin">🏆 ${esc(g.winner.name)}</span></div>${ppDots(g.flips)}${ppRow(g.j,g.jSide,g.jItems,g.jTokens,g.jValue,!cw)}<div class="ppbt"><button class="s" onclick="cfReplay(${g.rid||0})">View</button></div></div>`}
-function cfReplay(rid){const g=(S.cf.recent||[]).find(x=>(x.rid||0)===rid);if(!g||cfBusy)return;cfBusy=1;cfPlayCore(g)}
 const pkCard=i=>`<div class="pk ${sel[i.id]?'on':''}" onclick="pick('${i.id}')"><div class="ic">${ic(i)}</div><b>${i.name}</b><small>${fmt(i.value)}</small><span class="pkq">${sel[i.id]?sel[i.id]+'/'+i.q:'x'+i.q}</span></div>`;
 function unpick(id){delete sel[id];render()}
 function cfSetTok(n){cfTok=Math.max(0,Math.min(Math.floor(+n||0),Math.floor(S.me.tokens)));render()}
 function cfTokInput(el){cfTok=Math.max(0,Math.min(amtP(el.value),Math.floor(S.me.tokens)));cfRefresh()}
 function cfRefresh(){const v=cfOffer(),e=$('#cfov2'),b=$('#cfpost');if(e)e.innerHTML=fmt(v)+' '+CI();if(b){b.disabled=v<MINB();b.textContent=v>=MINB()?`Post game · ${cfSide==='heads'?'Heads (H)':'Tails (T)'}`:'Add items or '+CN()+' (min '+fmt(MINB())+')'}cfList()}
-function rCf(v){if(cfMode==='prog')return rPcf(v);const own=owned().sort((a,b)=>b.value-a.value),sv=cfOffer(),chips=(cfTok?`<span class="chp" onclick="cfSetTok(0)" title="Remove"><span class="ic">${CI()}</span>${fmt(cfTok)} ${CN()} ✕</span>`:'')+Object.entries(sel).map(([k,n])=>{const i=byId(k);return `<span class="chp" onclick="unpick('${k}')" title="Remove"><span class="ic">${ic(i)}</span>${i.name} x${n} ✕</span>`}).join('');
- v.innerHTML=`${cfModeBar()}<div class="cfx"><div class="box"><h3>Post a coinflip <span class="muted">— 3 coins, best of 3 · 10% tax</span></h3>
- <div class="sdr"><button class="sdc h ${cfSide==='heads'?'on':''}" onclick="cfSide='heads';render()">${coinM('heads')}<span>Heads<small>Blue</small></span></button><button class="sdc t ${cfSide==='tails'?'on':''}" onclick="cfSide='tails';render()">${coinM('tails')}<span>Tails<small>Red</small></span></button></div>
- <div class="offer"><div class="oh"><span>Your offer</span><b class="g" id="cfov2">${fmt(sv)} ${CI()}</b></div><div class="chips">${chips||`<span class="muted" style="font-size:12px">Add ${CN()} and/or tap items below</span>`}</div></div>
- <label class="lb">Gems <span class="muted" style="text-transform:none">(balance ${fmt(S.me.tokens)})</span></label><div class="row">${AF('cftk',cfTok,'cfTokInput(this)',PHA(),80)}${(PS()?[1e6,5e6,10e6,50e6,100e6]:[10,50,100,500]).map(x=>`<button class="s" onclick="cfSetTok(${x})">${fmt(x)}</button>`).join('')}<button class="s" onclick="cfSetTok(S.me.tokens)">Max</button></div>
- <label class="lb">Your items</label><div class="pkg">${own.map(pkCard).join('')||'<p class="muted">You have no items.</p>'}</div>
- <button class="big" id="cfpost" ${sv>=MINB()?'':'disabled'} onclick="cfCreate()">${sv>=MINB()?`Post game · ${cfSide==='heads'?'Heads (H)':'Tails (T)'}`:'Add items or '+CN()+' (min '+fmt(MINB())+')'}</button></div>
- <div><div class="box"><h3>Open games <span class="muted">— join within ±10%</span></h3><div id="cfl"></div></div><div class="box"><h3>Recent flips</h3><div id="cfr"></div></div></div></div>`;cfList()}
-function cfList(){const cf=S.cf||{open:[],recent:[]},l=$('#cfl');if(!l)return;const sig=cf.open.map(g=>g.id).join()+'|'+cf.recent.map(g=>g.rid||g.id).join();if(sig===cfSig&&l.dataset.k)return;cfSig=sig;l.dataset.k=1; // only redraw when something changed (no flicker)
- l.innerHTML=cf.open.slice().reverse().map(cfGameRow).join('')||'<p class="muted">No open games. Post one!</p>';$('#cfr').innerHTML=cf.recent.slice().reverse().map(cfRecentRow).join('')||'<p class="muted">Nothing yet.</p>'}
-async function cfCreate(){const r=await api('cfcreate',{items:sel,tokens:cfTok,side:cfSide});if(r.ok){sel={};cfTok=0;toast('Game created')}await load();if(tab==='coinflip')render()}
+// ===== Coinflip UI (Roflips-style rows + modals) =====
+let cfMaxp=0,cfSq='',jq='';
+const nmx=(n,pf)=>`<span class="nm ${pf&&pf.fx&&pf.fx!=='none'?'fx-'+pf.fx:''}">${esc(n)}</span>`;
+const avx=(src,pf,cls='')=>`<img class="av ${cls} ${pf&&pf.frame&&pf.frame!=='none'?'fr-'+pf.frame:''}" src="${esc(src||'')}" alt="">`;
+const petRows=(its,tk)=>{const a=[];if(tk)a.push(`<div class="prow"><div class="ic">${CI()}</div><div><b>${CN()}</b><small>${fmt(tk)}</small></div></div>`);for(const[k,q]of Object.entries(its||{})){const i=byId(k);if(i)for(let n=0;n<Math.min(q,30);n++)a.push(`<div class="prow"><div class="ic">${ic(i)}</div><div><b>${esc(i.name)}</b><small>${fmt(i.value)}</small></div></div>`)}return a.join('')||'<p class="muted" style="padding:10px">—</p>'};
+const cfCount=its=>Object.values(its||{}).reduce((a,n)=>a+n,0);
+function cfGameRow(g){const mine=g.c.id===S.me.id,[lo,hi]=cfRange(g.value),oppo=g.side==='heads'?'tails':'heads';
+ const btn=mine?`<button class="botbtn" onclick="cfCallBot(${g.id})">Call Bot</button><button class="s" onclick="cfCancel(${g.id})">Cancel</button>`:`<button class="pjoin" onclick="cfJoinOpen(${g.id})">Join (${fmt(lo)} – ${fmt(hi)})</button>`;
+ return `<div class="rfg ${mine?'mine':''}"><div class="rfr">${sideB(g.side)}${avx(g.c.avatar,g.c.pf)}<b class="rfn">${nmx(g.c.name,g.c.pf)}</b>${ppTh(g.items,g.tokens)}</div><div class="rfv"><small>Value</small><b>${fmt(g.value)}</b></div>
+ <div class="rfr o">${sideB(oppo)}<span class="muted">Open</span>${g.maxp?`<span class="mxp">max ${g.maxp} pets</span>`:''}<span class="sp1"></span>${btn}</div><div class="rfv"><b class="muted">—</b></div></div>`}
+function cfRecentRow(g){const cw=g.winner.id===g.c.id;
+ return `<div class="ppc done">${ppRow(g.c,g.cSide,g.cItems,g.cTokens,g.cValue,cw)}<div class="ppmid">${coinM(g.result)}<b class="g">${fmt(g.won)}</b><span class="ppwin">🏆 ${esc(g.winner.name)}</span></div>${ppDots(g.flips)}${ppRow(g.j,g.jSide,g.jItems,g.jTokens,g.jValue,!cw)}<div class="ppbt"><button class="s" onclick="cfView(${g.rid||0})">View</button></div></div>`}
+function cfView(rid){const g=(S.cf.recent||[]).find(x=>(x.rid||0)===rid);if(!g)return;let m=$('#cfvm');if(m)m.remove();m=document.createElement('div');m.id='cfvm';m.className='mdl';m.onclick=e=>{if(e.target===m)m.remove()};
+ const cw=g.winner.id===g.c.id,wn=cw?g.c:g.j,ws=cw?g.cSide:g.jSide;
+ m.innerHTML=`<div class="mbox"><button class="mx" onclick="$('#cfvm').remove()">✕</button><div class="vwtop">${avx(wn.avatar,wn.pf,'vwav')}<div class="vwc">${coinM(g.result)}</div></div><div class="vwn"><b>${nmx(wn.name,wn.pf)}</b><span class="ppb ${ws==='heads'?'h':'t'} wide">${ws==='heads'?'HEADS':'TAILS'}</span></div>
+ <div class="vwv"><b>${fmt(g.cValue)}</b><span class="muted">VS</span><b>${fmt(g.jValue)}</b></div><div class="vwwin">🏆 ${esc(g.winner.name)} wins <span>+${fmt(g.won)}</span></div>${ppDots(g.flips)}
+ <div class="vwcols"><div class="vwcol"><h4>${esc(g.c.name)}'s pets</h4>${petRows(g.cItems,g.cTokens)}</div><div class="vwcol"><h4>${esc(g.j.name)}'s pets</h4>${petRows(g.jItems,g.jTokens)}</div></div>
+ <div class="vwft"><span class="vwh"># ${g.rid||g.id}</span><button class="s" onclick="$('#cfvm').remove();cfBusy=cfBusy||1;cfPlayCore(g_)">▶ Replay</button></div></div>`.replace('g_',`(S.cf.recent||[]).find(x=>(x.rid||0)===${g.rid||0})`);document.body.appendChild(m)}
+function rCf(v){const cf=S.cf||{open:[],recent:[]},tv=cf.open.reduce((a,g)=>a+g.value,0);
+ v.innerHTML=`<div class="cfstats"><div><b>${cf.open.length+cf.recent.length}</b><small>ALL GAMES</small></div><div><b>${fmt(tv)}</b><small>TOTAL VALUE</small></div><div><b>${cf.open.length}</b><small>OPEN GAMES</small></div></div>
+ <div class="row" style="margin-bottom:12px"><button class="big cfcb" style="flex:1;margin:0" onclick="cfCm()">Create</button></div>
+ <div class="box"><h3>Open games <span class="muted">— join within ±10%</span></h3><div id="cfl"></div></div><div class="box"><h3>Recent flips <span class="muted">— best side of 3 coins</span></h3><div id="cfr"></div></div>`;cfList()}
+function cfList(){const cf=S.cf||{open:[],recent:[]},l=$('#cfl');if(!l)return;const sig=cf.open.map(g=>g.id).join()+'|'+cf.recent.map(g=>g.rid||g.id).join();if(sig===cfSig&&l.dataset.k)return;cfSig=sig;l.dataset.k=1;
+ l.innerHTML=cf.open.slice().reverse().map(cfGameRow).join('')||'<p class="muted">No open games. Create one!</p>';$('#cfr').innerHTML=cf.recent.slice().reverse().map(cfRecentRow).join('')||'<p class="muted">Nothing yet.</p>'}
+// ---- Create Match modal ----
+function cfCm(){let m=$('#cfcm');if(!m){m=document.createElement('div');m.id='cfcm';m.className='mdl';m.onclick=e=>{if(e.target===m)m.remove()};document.body.appendChild(m)}
+ m.innerHTML=`<div class="mbox"><button class="mx" onclick="$('#cfcm').remove()">✕</button><h2>Create Match</h2><p class="muted" style="margin:-4px 0 14px">Pick pets to wager and choose your side.</p>
+ <h4>Choose Your Side</h4><div class="sdc2"><button class="${cfSide==='heads'?'on h':''}" onclick="cfSide='heads';cfCm()">${coinM('heads')}<b>Heads</b><small>You create the Heads side.</small></button><button class="${cfSide==='tails'?'on t':''}" onclick="cfSide='tails';cfCm()">${coinM('tails')}<b>Tails</b><small>You create the Tails side.</small></button></div>
+ <h4>Joiner Pet Limit</h4><select onchange="cfMaxp=+this.value"><option value="0" ${!cfMaxp?'selected':''}>Unlimited</option>${[1,2,3,5,10].map(n=>`<option value="${n}" ${cfMaxp===n?'selected':''}>Max ${n} pet${n>1?'s':''}</option>`).join('')}</select><p class="muted" style="font-size:12px;margin:6px 0 14px">Restrict how many pets the opponent can wager against you.</p>
+ <label class="lb">Gems <span class="muted" style="text-transform:none">(balance ${fmt(S.me.tokens)})</span></label><div class="row">${AF('cftk',cfTok,'cfTok=Math.max(0,Math.min(amtP(this.value),Math.floor(S.me.tokens)));cfCmSum()',PHA(),80)}<button class="s" onclick="cfTok=Math.floor(S.me.tokens);cfCm()">Max</button></div>
+ <div class="row" style="justify-content:space-between;margin:14px 0 6px"><h4 style="margin:0">Select Pets</h4><button class="s" onclick="sel={};cfCm()">Deselect All</button></div><input class="srch" placeholder="Search pets…" value="${esc(cfSq)}" oninput="cfSq=this.value;cfCmList()"><div class="cfl2" id="cfcl"></div>
+ <div class="cfsum" id="cfcs"></div><button class="big cfcb" id="cfpost" onclick="cfCreate()"></button></div>`;cfCmList();cfCmSum()}
+function cfCmList(){const e=$('#cfcl');if(!e)return;const q=cfSq.toLowerCase();e.innerHTML=owned().filter(i=>!q||i.name.toLowerCase().includes(q)).sort((a,b)=>b.value-a.value).map(i=>`<div class="cfi ${sel[i.id]?'on':''}" onclick="cfPk('${i.id}')"><span class="ck">${sel[i.id]?'✓':''}</span><div class="ic">${ic(i)}</div><div class="nn"><b>${esc(i.name)}</b><small>${fmt(i.value)}</small></div><span class="qq">${sel[i.id]?sel[i.id]+'/'+i.q:'x'+i.q}</span></div>`).join('')||'<p class="muted" style="padding:10px">No pets.</p>'}
+function cfPk(id){const i=owned().find(x=>x.id===id);if(!i)return;sel[id]=(sel[id]||0)+1;if(sel[id]>i.q)delete sel[id];cfCmList();cfCmSum()}
+function cfCmSum(){const v=cfOffer(),n=cfCount(sel),b=$('#cfpost'),s=$('#cfcs');if(!s)return;s.innerHTML=`<span>${n} Pet${n===1?'':'s'}${cfTok?' + '+fmt(cfTok)+' gems':''}</span><b>${fmt(v)}</b>`;b.disabled=v<MINB();b.textContent=v>=MINB()?'WAGER '+fmt(v):'Min '+fmt(MINB())}
+async function cfCreate(){const r=await api('cfcreate',{items:sel,tokens:cfTok,side:cfSide,maxp:cfMaxp});if(r.ok){sel={};cfTok=0;cfMaxp=0;const m=$('#cfcm');if(m)m.remove();toast('Game created',1)}await load();if(tab==='coinflip')render()}
 async function cfCancel(id){await api('cfcancel',{id});await load();if(tab==='coinflip')render()}
-// Join flow: its own picker, so it never mixes with the "post a game" form
-const jpk=i=>`<div class="pk ${jsel[i.id]?'on':''}" id="jp_${i.id}" onclick="jpick('${i.id}')"><div class="ic">${ic(i)}</div><b>${i.name}</b><small>${fmt(i.value)}</small><span class="pkq">${jsel[i.id]?jsel[i.id]+'/'+i.q:'x'+i.q}</span></div>`;
 const cfGame=()=>(S.cf.open||[]).find(x=>x.id===jid);
-function cfJoinOpen(id){if(!(S.cf.open||[]).some(x=>x.id===id)){toast('Game already taken');return}jid=id;jsel={};jtok=0;cfJm()}
-function jpick(id){const i=owned().find(x=>x.id===id);if(!i)return;jsel[id]=(jsel[id]||0)+1;if(jsel[id]>i.q)delete jsel[id];const e=$('#jp_'+id);if(e)e.outerHTML=jpk(i);cfJmSum()}
-function cfJm(){const g=cfGame();let m=$('#cfjm');if(!g){if(m)m.remove();return}const own=owned().sort((a,b)=>b.value-a.value);
- if(!m){m=document.createElement('div');m.id='cfjm';m.onclick=e=>{if(e.target===m)m.remove()};document.body.appendChild(m)}
- m.innerHTML=`<div class="box"><h3>Join coinflip #${g.id}</h3><div class="gm" style="margin-bottom:12px">${coinM(g.side)}<div><div class="who"><img class="av" src="${g.c.avatar}" alt="">${g.c.name}</div><div class="its">${cfItems(g.items,g.tokens)}</div></div><div class="rt"><b class="g">${fmt(g.value)}</b></div></div>
- <div class="offer" id="jsum"></div><div class="row">${AF('jtk',jtok,'jtok=Math.max(0,Math.min(amtP(this.value),Math.floor(S.me.tokens)));cfJmSum()',(PS()?'Gems':'Tokens')+' (balance '+fmt(S.me.tokens)+')',120)}<button class="s" onclick="cfAuto()">Auto-match</button></div>
- <div class="pkg" style="max-height:260px">${own.map(jpk).join('')||'<p class="muted">You have no items.</p>'}</div><div class="row" style="margin-top:12px"><button class="big" id="jbtn" style="flex:1;margin:0" onclick="cfJoin()"></button><button class="s" onclick="$('#cfjm').remove()">Close</button></div></div>`;cfJmSum()}
-function cfJmSum(){const g=cfGame();if(!g)return;const[lo,hi]=cfRange(g.value),v=Object.entries(jsel).reduce((a,[k,n])=>a+byId(k).value*n,0)+jtok,ok=v>=lo&&v<=hi,mx=hi*1.3,pc=x=>Math.min(100,x/mx*100)+'%';
- $('#jsum').innerHTML=`<div class="oh"><span>Your offer</span><b class="${ok?'g':''}">${fmt(v)} ${CI()}</b></div><div class="rng"><i style="left:${pc(lo)};width:calc(${pc(hi)} - ${pc(lo)})"></i><b style="left:calc(${pc(v)} - 2px)"></b></div><small class="muted">Needs ${fmt(lo)} – ${fmt(hi)}</small>`;
- const b=$('#jbtn');b.disabled=!ok;b.textContent=ok?`Join as ${g.side==='heads'?'Tails':'Heads'}`:v<lo?`Add ${fmt(lo-v)} more`:`Over by ${fmt(v-hi)}`}
+function cfJoinOpen(id){if(!(S.cf.open||[]).some(x=>x.id===id)){toast('Game already taken');return}jid=id;jsel={};jtok=0;jq='';cfJm()}
+function jpick(id){const i=owned().find(x=>x.id===id);if(!i)return;jsel[id]=(jsel[id]||0)+1;if(jsel[id]>i.q)delete jsel[id];cfJmList();cfJmSum()}
+function cfJm(){const g=cfGame();let m=$('#cfjm');if(!g){if(m)m.remove();return}
+ if(!m){m=document.createElement('div');m.id='cfjm';m.className='mdl';m.onclick=e=>{if(e.target===m)m.remove()};document.body.appendChild(m)}
+ const opp=g.side==='heads'?'tails':'heads';
+ m.innerHTML=`<div class="mbox wide"><button class="mx" onclick="$('#cfjm').remove()">✕</button><div class="jpills"><span class="ppb ${g.side==='heads'?'h':'t'} wide">${g.side==='heads'?'HEADS':'TAILS'}</span><span class="ppb ${opp==='heads'?'h':'t'} wide">${opp==='heads'?'HEADS':'TAILS'}</span></div><div id="jsum"></div>
+ <div class="jcols"><div class="vwcol"><h4>${nmx(g.c.name,g.c.pf)}'s pets</h4>${petRows(g.items,g.tokens)}${g.maxp?`<small class="muted" style="padding:8px;display:block">Max ${g.maxp} pets for the joiner</small>`:''}</div>
+ <div class="vwcol"><div class="row" style="justify-content:space-between;margin:0 0 6px"><h4 style="margin:0">Your inventory</h4><small class="muted" id="jrng"></small><button class="s" onclick="cfAuto()">⚡ Auto Fill</button></div>
+ <div class="row" style="margin:0 0 6px">${AF('jtk',jtok,'jtok=Math.max(0,Math.min(amtP(this.value),Math.floor(S.me.tokens)));cfJmSum()','Gems (balance '+fmt(S.me.tokens)+')',120)}</div>
+ <input class="srch" placeholder="Search pets…" value="${esc(jq)}" oninput="jq=this.value;cfJmList()"><div class="cfl2" id="jcl"></div></div></div><button class="big cfcb" id="jbtn" onclick="cfJoin()"></button></div>`;cfJmList();cfJmSum()}
+function cfJmList(){const e=$('#jcl');if(!e)return;const q=jq.toLowerCase();e.innerHTML=owned().filter(i=>!q||i.name.toLowerCase().includes(q)).sort((a,b)=>b.value-a.value).map(i=>`<div class="cfi ${jsel[i.id]?'on':''}" onclick="jpick('${i.id}')"><span class="ck">${jsel[i.id]?'✓':''}</span><div class="ic">${ic(i)}</div><div class="nn"><b>${esc(i.name)}</b><small>${fmt(i.value)}</small></div><span class="qq">${jsel[i.id]?jsel[i.id]+'/'+i.q:'x'+i.q}</span></div>`).join('')||'<p class="muted" style="padding:10px">No pets.</p>'}
+function cfJmSum(){const g=cfGame();if(!g)return;const[lo,hi]=cfRange(g.value),v=Object.entries(jsel).reduce((a,[k,n])=>a+byId(k).value*n,0)+jtok,n=cfCount(jsel),ok=v>=lo&&v<=hi&&(!g.maxp||n<=g.maxp),pc=Math.min(100,v/hi*100);
+ $('#jsum').innerHTML=`<div class="jvs"><b>${fmt(g.value)}</b><span class="muted">VS</span><b class="${ok?'g':v>hi?'r':''}">${fmt(v)}</b></div><div class="jbar"><i style="width:${pc}%"></i><u style="left:${Math.min(100,lo/hi*100)}%"></u></div><div class="row" style="justify-content:space-between"><small class="muted">${fmt(v)} selected${g.maxp?` · ${n}/${g.maxp} pets`:''}</small><small class="muted">Range: ${fmt(lo)} – ${fmt(hi)}</small></div>`;
+ const b=$('#jbtn');b.disabled=!ok;b.textContent=ok?`Join as ${g.side==='heads'?'Tails':'Heads'}`:g.maxp&&n>g.maxp?`Too many pets (max ${g.maxp})`:v<lo?`Add ${fmt(lo-v)} more`:`Over by ${fmt(v-hi)}`}
 function cfAuto(){const g=cfGame();if(!g)return;const[lo,hi]=cfRange(g.value);jsel={};jtok=0;let t=0;
  for(const i of owned().sort((a,b)=>b.value-a.value)){let n=0;while(n<i.q&&t+i.value<=g.value){t+=i.value;n++}if(n)jsel[i.id]=n}
  jtok=Math.max(0,Math.min(Math.floor(S.me.tokens),g.value-t));t+=jtok;
@@ -1564,33 +1698,12 @@ function cfPlayCore(g){
  at(2800+500,()=>{const wk=g.winner.id===g.c.id?'c':'j',lk=wk==='c'?'j':'c',res=nH>=2?'HEADS':'TAILS';
   d.querySelector('#bxs_'+wk).classList.add('win');d.querySelector('#bxs_'+lk).classList.add('lose');
   rd.textContent=`${fl.map(x=>x==='heads'?'H':'T').join(' ')} → ${res} (${Math.max(nH,nT)}/3)`;
-  const r=d.querySelector('#bxres');r.className='bxres show '+(part?(won?'win':'lose'):'win');
+  const r=d.querySelector('#bxres');r.className='bxres show '+(part?(won?'win':'lose'):'win');if(part&&won)confettiBurst();
   r.innerHTML=part?(won?`<div class="k">YOU WON</div><div class="v">+${fmt(g.won)} ${CI()}</div>`:`<div class="k">YOU LOST</div><div class="v">${esc(g.winner.name)} took the pot</div>`):`<div class="k">🏆 ${esc(g.winner.name)}</div><div class="v">+${fmt(g.won)} ${CI()}</div>`;
   at(3500,done)});
 }
 
-// ---- Progressive coinflip: flip vs the house, every win doubles the pot (x0.97 house edge on cash out). One loss and the pot is gone. ----
-let cfMode='normal',pcfBet=MODE==='ps99'?1e6:10,pcfBusy=false,pcfRes=null,pcfLast=null,pcfInit=0;
-const PCF_MAX=20,pcfMult=n=>.97*Math.pow(2,n);
-const cfModeBar=()=>`<div class="seg cfmode"><button class="s ${cfMode==='normal'?'on':''}" onclick="cfSetMode('normal')">🪙 Normal</button><button class="s ${cfMode==='prog'?'on':''}" onclick="cfSetMode('prog')">📈 Progressive</button></div>`;
-function cfSetMode(m){if(pcfBusy||cfMode===m)return;cfMode=m;cfSig='';if(tab==='coinflip')rCf($('#view'))}
-function rPcf(v){if(!pcfInit){pcfInit=1;pcfBet=PS()?1e6:10}const g=S.pcf,r=pcfRes,n=g?g.n:0,cur_=g?g.bet*pcfMult(n):0,face=pcfBusy?'spin':pcfLast?pcfLast.res:'heads';
- const chips=g?chip('Round',(n+1)+' / '+PCF_MAX)+chip('Pot',n?fmt(cur_):fmt(g.bet),'hl')+chip('Multiplier',n?pcfMult(n).toFixed(2)+'x':'1.00x','hl')+chip('Next win',fmt(g.bet*pcfMult(n+1)))
-  :chip('Chance','50%')+chip('Each win','2x')+chip('After 5 wins',(pcfMult(5)).toFixed(1)+'x')+chip('After 10 wins',pcfMult(10).toFixed(0)+'x');
- const setup=g?`<div class="stat"><span>Bet</span><b>${fmt(g.bet)} ${CI()}</b></div><div class="stat"><span>Wins in a row</span><b>${n}</b></div><label class="lb">Call it</label><div class="sdr"><button class="sdc h" ${pcfBusy?'disabled':''} onclick="pcfFlip('heads')"><span class="mc h">${COIN('heads')}</span><span>Heads<small>Blue</small></span></button><button class="sdc t" ${pcfBusy?'disabled':''} onclick="pcfFlip('tails')"><span class="mc t">${COIN('tails')}</span><span>Tails<small>Red</small></span></button></div><button class="big cashbtn" onclick="pcfCash()" ${n&&!pcfBusy?'':'disabled'}>${n?'Cash out '+fmt(cur_)+' '+CI():'Win a flip first'}</button>`
- :`<label class="lb">Bet amount <span class="muted" style="text-transform:none">(min ${fmt(MINB())})</span></label><div class="row">${AF('pcb',pcfBet,'pcfBet=amtP(this.value)',PHA())}<button class="s" onclick="pcfSet(.5)">½</button><button class="s" onclick="pcfSet(2)">2×</button><button class="s" onclick="pcfSet(0)">Max</button></div><div class="row">${BETS().map(x=>`<button class="s ${pcfBet===x?'on':''}" onclick="pcfBet=${x};rPcf($('#view'))">${fmt(x)}</button>`).join('')}</div><div class="stat"><span>Your balance</span><b class="tok">${fmt(S.me.tokens)} ${CI()}</b></div><button class="big" onclick="pcfStart()" ${pcfBusy?'disabled':''}>Start progressive flip</button>`;
- const ladder=Array.from({length:8},(_,i)=>8-i).map(k=>`<div class="pcl ${g&&k===n+1?'cur':''} ${g&&k<=n?'done':''}"><small>Win ${k}</small><b>${pcfMult(k).toFixed(2)}x</b></div>`).join('');
- const msg=!g&&r?(r.cashed!=null?`<div class="mres win">Cashed out +${fmt(r.cashed-r.bet)} ${CI()}<small>${r.n} win${r.n===1?'':'s'} in a row</small></div>`:`<div class="mres lose">Wrong call — lost ${fmt(r.bet)} ${CI()}<small>Streak ended at ${r.n}</small></div>`):'';
- v.innerHTML=`${cfModeBar()}<div class="mw"><div class="box mctl"><h3>📈 Progressive coinflip <span class="muted">— double every win</span></h3>${setup}</div>
- <div class="mstage pcfstage"><i class="fxh"></i><div class="mchips">${chips}</div><div class="pcfmain"><div class="pcoin ${pcfBusy?'spin':''}" id="pcoin">${pcfBusy?COIN('heads'):COIN(g||pcfLast?(pcfLast?pcfLast.res:'heads'):'heads')}</div><div class="pcfladder">${ladder}</div></div>${msg}</div></div>`}
-function pcfSet(x){pcfBet=x?Math.max(MINB(),Math.floor(pcfBet*x)):Math.max(MINB(),Math.floor(S.me.tokens));rPcf($('#view'))}
-async function pcfStart(){if(pcfBusy)return;if(!(pcfBet>=MINB())){toast('Minimum bet is '+fmt(MINB()));return}pcfRes=null;pcfLast=null;const r=await api('pcfstart',{bet:pcfBet});await load();if(tab==='coinflip'&&cfMode==='prog')rPcf($('#view'))}
-async function pcfFlip(side){if(pcfBusy)return;const g=S.pcf;if(!g)return;pcfBusy=true;rPcf($('#view'));const t0=Date.now(),r=await api('pcfflip',{side});
- await fxSleep(Math.max(0,1100-(Date.now()-t0)));pcfBusy=false;
- if(!r||r.error){await load();return rPcf($('#view'))}
- pcfLast=r;if(!r.win)pcfRes={bet:g.bet,n:r.n};else if(r.cashed!=null)pcfRes={bet:g.bet,n:r.n,cashed:r.cashed};
- await load();rPcf($('#view'));if(r.win)FXB(['#4ade80','#fde047','#ffffff','#8f7cff'],r.cashed!=null?44:18)}
-async function pcfCash(){if(pcfBusy)return;const g=S.pcf,r=await api('pcfcash');if(r&&r.cashed!=null){pcfRes={bet:g.bet,n:r.n,cashed:r.cashed};pcfLast=null}await load();rPcf($('#view'));if(r&&r.cashed!=null)FXB(['#4ade80','#86efac','#fde047','#ffffff'],40)}
+let cfMode='normal';
 
 // ---- Towers (PS99) ----
 const TWD={easy:[4,1],medium:[3,1],hard:[2,1],expert:[3,2]},TWR=8,TWN={easy:'Easy',medium:'Medium',hard:'Hard',expert:'Expert'};
