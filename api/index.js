@@ -53,6 +53,8 @@ const codeLocked=c=>wlOn()&&(c.wl===undefined?MODE==='ps99':!!c.wl);
 // Perks: 5% coinflip tax (instead of 10%), +0.3% rakeback, wager locks only 70% (not 90%), 6 open coinflips (not 3), daily bonus claim, PLUS badge.
 const PLUS_RB=0.003,PLUS_LOCK=0.7,PLUS_TAX=0.05;
 const plusAct=u=>!!(u&&u.plus&&u.plus>Date.now());
+const PF_CARDS=['frost','candy','gold','aurora','neon','ruby'],PF_FX=['none','glow','rainbow','sparkle','snow'],PF_FR=['none','gold','rgb','ice'];
+const pfOf=t=>plusAct(t)&&t.prof?{card:t.prof.card||'frost',fx:t.prof.fx||'none',frame:t.prof.frame||'none',bio:t.prof.bio||'',title:t.prof.title||''}:null;
 const plusCfg=()=>({on:1,price:MODE==='ps99'?1e9:100,days:30,daily:MODE==='ps99'?10e6:1,...((db&&db.plus)||{})});
 const wlAdd=(u,n)=>{if(!wlOn())return;u.wl={base:u.wagered||0,req:wlLeft(u)+Math.ceil(n*(plusAct(u)?PLUS_LOCK:WAGER_LOCK))}}; // adds n to the lock at 90%, stacks with whatever is already locked. No-op while the Owner has the system off.
 const wlLeft=u=>{if(!wlOn())return 0;const l=u&&u.wl;if(!l)return 0;return Math.max(0,Math.ceil(l.req-Math.max(0,(u.wagered||0)-l.base)))};
@@ -303,7 +305,7 @@ function cfResolve(g,J){const cu=db.users[g.c.id],bot=!J.user,jSide=g.side==='he
  const wu=winC?cu:J.user;
  if(wu){Object.entries(pot).forEach(([k,q])=>add(wu.inv,k,q));wu.tokens+=ptok}else Object.entries(pot).forEach(([k,q])=>add(db.shop,k,q));
  cu.wagered+=g.value;cu.profit+=(winC?total-tx:0)-g.value;rec(cu,g.value,winC?total-tx:0,'coinflip',`#${g.id} vs ${bot?'BloxRushBot':J.user.name} · ${flips.join('/')} → ${res} · ${winC?'Won':'Lost'}`);if(J.user){J.user.wagered+=J.value;J.user.profit+=(winC?0:total-tx)-J.value;rec(J.user,J.value,winC?0:total-tx,'coinflip',`#${g.id} vs ${g.c.name} · ${flips.join('/')} → ${res} · ${winC?'Lost':'Won'}`)}
- const jn=bot?{id:'bot',name:'BloxRushBot',avatar:'/logo.png',bot:1}:{id:J.user.id,name:J.user.name,avatar:J.user.avatar},w=winC?{id:g.c.id,name:g.c.name,avatar:g.c.avatar}:jn;
+ const jn=bot?{id:'bot',name:'BloxRushBot',avatar:'/logo.png',bot:1}:{id:J.user.id,name:J.user.name,avatar:J.user.avatar,pf:pfOf(J.user)},w=winC?{id:g.c.id,name:g.c.name,avatar:g.c.avatar}:jn;
  db.cf.open=db.cf.open.filter(x=>x!==g);
  db.cf.recent.push({rid:db.cf.rid=(db.cf.rid||0)+1,id:g.id,c:g.c,j:jn,cSide:g.side,jSide,result:res,flips,winner:w,cItems:g.items,jItems:J.items,cTokens:g.tokens||0,jTokens:J.tokens,cValue:g.value,jValue:J.value,taxed:tx,won:total-tx,t:Date.now()});
  db.cf.recent=db.cf.recent.slice(-20);
@@ -339,7 +341,7 @@ function cdResolve(g,J,jcol){const D=cdDb(),cu=db.users[g.c.id],bot=!J.user,jc=C
  if(winC)cu.tokens+=got;else if(J.user)J.user.tokens+=got;
  cu.wagered+=g.bet;cu.profit+=(winC?got:0)-g.bet;rec(cu,g.bet,winC?got:0,'colordice',`#${g.id} vs ${bot?'BloxRushBot':J.user.name} · ${g.col} ${a} - ${b} ${jc} · ${winC?'Won':'Lost'}`);
  if(J.user){J.user.wagered+=g.bet;J.user.profit+=(winC?0:got)-g.bet;rec(J.user,g.bet,winC?0:got,'colordice',`#${g.id} vs ${g.c.name} · ${jc} ${b} - ${a} ${g.col} · ${winC?'Lost':'Won'}`)}
- const jn=bot?{id:'bot',name:'BloxRushBot',avatar:'/logo.png',bot:1}:{id:J.user.id,name:J.user.name,avatar:J.user.avatar},w=winC?{id:g.c.id,name:g.c.name,avatar:g.c.avatar}:jn;
+ const jn=bot?{id:'bot',name:'BloxRushBot',avatar:'/logo.png',bot:1}:{id:J.user.id,name:J.user.name,avatar:J.user.avatar,pf:pfOf(J.user)},w=winC?{id:g.c.id,name:g.c.name,avatar:g.c.avatar}:jn;
  D.open=D.open.filter(x=>x!==g);const rc={id:g.id,c:g.c,j:jn,cCol:g.col,jCol:jc,rounds,a,b,winner:w,bet:g.bet,won:got,t:Date.now()};D.recent.push(rc);D.recent=D.recent.slice(-20);
  log(`🎲 Colour Dice #${g.id}: ${w.name} won ${got} (${g.c.name} ${a} vs ${b} ${jn.name})`);
  hk('colordice',{title:`Colour Dice #${g.id} · ${w.name} won`,color:0x22c55e,user:w,desc:`${md(g.c.name)} (${g.col}) vs ${md(jn.name)}${bot?' 🤖':''} (${jc})\\nRolls: ${rounds.map(r=>r.join('-')).join(' · ')}`,fields:[['Pot',fm(pot)+' '+cur(),1],['Tax',fm(tx)+' '+cur(),1],['Winner gets',fm(got)+' '+cur(),1]]});return rc}
@@ -475,14 +477,14 @@ async function handle(a,b,sid,H){
   if(!u)return{guest:true};const admin=ADMINS.includes(u.id),m=u.mines,now=Date.now(),WC=isOwner(u.id)?await whCfg():{},STR=await getStreamers(),DC=await dcGet(u.id);
   const online=Object.values(db.users).filter(x=>now-(x.lastSeen||0)<ONL).map(x=>({id:x.id,name:x.name,avatar:x.avatar}));
   const activeMines=Object.values(db.users).filter(x=>x.mines).map(x=>({name:x.name,avatar:x.avatar,bet:x.mines.bet,m:x.mines.m,open:x.mines.open.length}));
-  return{me:{id:u.id,name:u.name,avatar:u.avatar,tokens:u.tokens,inv:u.inv,invValue:invVal(u),admin,owner:isOwner(u.id),streamer:!!STR[u.id],wlock:wlLeft(u),rw:{rb:Math.floor(u.rb||0),rbT:Math.floor(u.rbT||0),ref:Math.floor(u.refP||0),refT:Math.floor(u.refT||0),by:u.ref&&u.ref.by&&db.users[u.ref.by]?{id:u.ref.by,name:db.users[u.ref.by].name}:null,pr:rkRf(u.id),pb:rkRb(u.id),pr0:REF_PCT,pb0:RB_PCT,bonus:{amt:refBonus(),minw:refMinW(),q:refQual(u),paid:u.refBC||0,dc:!!DC,dcOn:dcOn()}},role:roleOf(u.id,STR),rk:rankInfo(u.id,1),discord:DC,dcOn:dcOn(),imp:!!b.asid&&ADMINS.includes(db.sessions[b.asid])},
-   plus:(()=>{const c=plusCfg();return{on:!!c.on,price:c.price,days:c.days,daily:c.daily,exp:plusAct(u)?u.plus:0,next:(u.plusDaily||0)+86400000,perks:{tax:PLUS_TAX,rb:PLUS_RB,lock:PLUS_LOCK}}})(),day:dayPub(),mode:MODE,minb:MINB,cfg:{wl:wlOn(),minGem:CFGC.minGemWd||0},iv:IV(),items:(b.iv===IV())?null:ITEMS.map(i=>({...i,value:val(i.id)})),shop:db.shop,jp:jpPub(),cf:{open:db.cf.open,recent:db.cf.recent.slice(-10),now:Date.now()},cd:{open:cdDb().open,recent:cdDb().recent.slice(-10)},rp:{open:rpDb().open.map(g=>({...g,m:undefined})),recent:rpDb().recent.slice(-10)},plt:PLT,cb:cbView(),
+  return{me:{pf:pfOf(u),id:u.id,name:u.name,avatar:u.avatar,tokens:u.tokens,inv:u.inv,invValue:invVal(u),admin,owner:isOwner(u.id),streamer:!!STR[u.id],wlock:wlLeft(u),rw:{rb:Math.floor(u.rb||0),rbT:Math.floor(u.rbT||0),ref:Math.floor(u.refP||0),refT:Math.floor(u.refT||0),by:u.ref&&u.ref.by&&db.users[u.ref.by]?{id:u.ref.by,name:db.users[u.ref.by].name}:null,pr:rkRf(u.id),pb:rkRb(u.id),pr0:REF_PCT,pb0:RB_PCT,bonus:{amt:refBonus(),minw:refMinW(),q:refQual(u),paid:u.refBC||0,dc:!!DC,dcOn:dcOn()}},role:roleOf(u.id,STR),rk:rankInfo(u.id,1),discord:DC,dcOn:dcOn(),imp:!!b.asid&&ADMINS.includes(db.sessions[b.asid])},
+   pf:pfOf(u),plus:(()=>{const c=plusCfg();return{on:!!c.on,price:c.price,days:c.days,daily:c.daily,exp:plusAct(u)?u.plus:0,next:(u.plusDaily||0)+86400000,perks:{tax:PLUS_TAX,rb:PLUS_RB,lock:PLUS_LOCK}}})(),day:dayPub(),mode:MODE,minb:MINB,cfg:{wl:wlOn(),minGem:CFGC.minGemWd||0},iv:IV(),items:(b.iv===IV())?null:ITEMS.map(i=>({...i,value:val(i.id)})),shop:db.shop,jp:jpPub(),cf:{open:db.cf.open,recent:db.cf.recent.slice(-10),now:Date.now()},cd:{open:cdDb().open,recent:cdDb().recent.slice(-10)},rp:{open:rpDb().open.map(g=>({...g,m:undefined})),recent:rpDb().recent.slice(-10)},plt:PLT,cb:cbView(),
    bj:u.bj?bjView(u.bj):null,
    mines:m&&{bet:m.bet,m:m.m,open:m.open,mult:mult(m.m,m.open.length)},
    cx:cxView(u),
    tw:u.tw?{bet:u.tw.bet,d:u.tw.d,picks:u.tw.picks,mult:twMult(u.tw.d,u.tw.picks.length)}:null,
    wd:db.wd.filter(w=>w.uid===u.id).slice(-10),dp:db.dp.filter(w=>w.uid===u.id).slice(-10),tips:(db.tips||[]).filter(x=>x.from.id===u.id||x.to.id===u.id).slice(-15),
-   online,activeMines,chat:(db.chat||[]).slice(-50).map(m=>m.sys?m:{...m,r:roleOf(m.uid,STR),k:rankInfo(m.uid).k}),
+   online,activeMines,chat:(db.chat||[]).slice(-50).map(m=>m.sys?m:{...m,r:roleOf(m.uid,STR),k:rankInfo(m.uid).k,pf:(()=>{const x=pfOf(db.users[m.uid]);return x?{fx:x.fx,frame:x.frame}:null})()}),
    streamer:STR[u.id]?{codes:strCodes(u.id)}:undefined,
    admin:admin?Object.assign(admData(WC,isOwner(u.id)),isOwner(u.id)?{admins:admList(await pwMap(),await getAdminStore()),streamers:Object.values(STR)}:{}):undefined}}
  if(!u)E('Please log in');
@@ -504,6 +506,9 @@ async function handle(a,b,sid,H){
   if(u.dev&&t.dev&&u.dev===t.dev)E('You cannot use a referrer on the same device');
   if(t.ref&&t.ref.by===u.id)E('That player was referred by you');
   u.ref={by:t.id,t:Date.now(),w:0,e:0};log(`🤝 ${u.name} was referred by ${t.name}`);return{ok:1,msg:'Referrer set: '+t.name}}
+ if(a==='profset'){if(!plusAct(u))E('Custom profiles need BloxRush Plus');
+  const card=PF_CARDS.includes(b.card)?b.card:'frost',fx=PF_FX.includes(b.fx)?b.fx:'none',frame=PF_FR.includes(b.frame)?b.frame:'none',clean=x=>String(x||'').replace(/[<>\n\r]/g,'').trim();
+  u.prof={card,fx,frame,bio:clean(b.bio).slice(0,90),title:clean(b.title).slice(0,24)};return{ok:1}}
  if(a==='plusbuy'){const c=plusCfg();if(!c.on)E('BloxRush Plus is not available right now');if(u.tokens<c.price)E('Not enough '+cur());
   u.tokens-=c.price;u.plus=Math.max(Date.now(),u.plus||0)+c.days*86400000;log(`⭐ ${u.name} bought BloxRush Plus (${c.days}d for ${fm(c.price)} ${cur()})`);
   hk('exchange',{title:'BloxRush Plus purchased',color:0xf5c542,user:u,desc:ulink(u),fields:[['Duration',c.days+' days',1],['Paid',fm(c.price)+' '+cur(),1]]});return{ok:1,msg:'Welcome to BloxRush Plus!'}}
@@ -556,7 +561,7 @@ async function handle(a,b,sid,H){
   const us=Object.values(db.users),rank=fresh?null:us.filter(x=>(x.wagered||0)>(t.wagered||0)).length+1,inv=Object.entries(t.inv||{}).filter(([k2])=>I[k2]).map(([k2,q])=>({id:k2,q,v:val(k2)})).sort((x,y)=>y.v*y.q-x.v*x.q),
    dy=db.day&&db.day.d===dayKey()?db.day:null,admin=isOwner(u.id);
   const PSTR=await getStreamers(),PDC=await dcGet(t.id);
-  return{p:{role:roleOf(t.id,PSTR),rk:rankInfo(t.id,1),discord:PDC?{id:PDC.id,name:PDC.name,user:PDC.user,avatar:PDC.avatar}:null,id:t.id,name:t.name,avatar:t.avatar,balance:Math.floor(t.tokens||0),invValue:invVal(t),wagered:Math.floor(t.wagered||0),profit:Math.floor(t.profit||0),
+  return{p:{pf:pfOf(t),role:roleOf(t.id,PSTR),rk:rankInfo(t.id,1),discord:PDC?{id:PDC.id,name:PDC.name,user:PDC.user,avatar:PDC.avatar}:null,id:t.id,name:t.name,avatar:t.avatar,balance:Math.floor(t.tokens||0),invValue:invVal(t),wagered:Math.floor(t.wagered||0),profit:Math.floor(t.profit||0),
    rank,players:us.length,pieces:inv.reduce((n,x)=>n+x.q,0),kinds:inv.length,top:inv.slice(0,10),online:Date.now()-(t.lastSeen||0)<ONL,lastSeen:t.lastSeen||0,
    todayWag:dy?Math.floor(dy.w[t.id]||0):0,todayProfit:dy?Math.floor(dy.p[t.id]||0):0,
    alts:admin&&t.dev?us.filter(x=>x.id!==t.id&&x.dev===t.dev).map(x=>x.name):undefined}}}
@@ -579,12 +584,12 @@ async function handle(a,b,sid,H){
  if(a==='cfcreate'){const items=cfClean(b.items),tk=cfTok(b.tokens),side=b.side==='tails'?'tails':'heads';
   if(db.cf.open.filter(g=>g.c.id===u.id).length>=(plusAct(u)?6:3))E('Max '+(plusAct(u)?6:3)+' open coinflips'+(plusAct(u)?'':' (BloxRush Plus allows 6)'));if(u.tokens<tk)E('Not enough '+cur());
   const iv=cfVal(items);if(iv+tk<MINB)E('Minimum offer is '+fm(MINB));take(items);u.tokens-=tk;
-  db.cf.open.push({id:++db.cf.id,c:{id:u.id,name:u.name,avatar:u.avatar},side,items,tokens:tk,value:iv+tk,t:Date.now()});
+  const maxp=Math.max(0,Math.min(20,Math.floor(+b.maxp||0)));db.cf.open.push({id:++db.cf.id,c:{id:u.id,name:u.name,avatar:u.avatar,pf:pfOf(u)},side,items,tokens:tk,value:iv+tk,maxp,t:Date.now()});
   log(`🪙 ${u.name} created coinflip #${db.cf.id} (${iv+tk} value, ${side})`);hk('coinflip',{title:`Coinflip #${db.cf.id} posted`,color:0x94a3b8,user:u,desc:`${ulink(u)} picked **${side}**`,fields:[['Offer',itl(items,tk),1],['Value',fm(iv+tk)+' '+cur(),1],['Join range',cfRange(iv+tk).map(fm).join(' – '),1]]});return{ok:1,id:db.cf.id}}
  if(a==='cfcancel'){const g=db.cf.open.find(x=>x.id===+b.id)||E('Game not found');if(g.c.id!==u.id)E('Not your game');
   for(const[k,q]of Object.entries(g.items))add(u.inv,k,q);u.tokens+=g.tokens||0;db.cf.open=db.cf.open.filter(x=>x!==g);return{ok:1}}
  if(a==='cfjoin'){const g=db.cf.open.find(x=>x.id===+b.id)||E('Game already taken');if(g.c.id===u.id)E('Cannot join your own game');
-  const items=cfClean(b.items),tk=cfTok(b.tokens),jv=cfVal(items)+tk,[lo,hi]=cfRange(g.value);if(!jv)E('Select items or tokens');if(jv<lo||jv>hi)E(`Your offer must be worth ${lo}-${hi}`);
+  const items=cfClean(b.items),tk=cfTok(b.tokens),jv=cfVal(items)+tk,[lo,hi]=cfRange(g.value);if(!jv)E('Select items or tokens');if(g.maxp&&Object.values(items).reduce((a,n)=>a+n,0)>g.maxp)E('This game allows at most '+g.maxp+' pets');if(jv<lo||jv>hi)E(`Your offer must be worth ${lo}-${hi}`);
   if(u.tokens<tk)E('Not enough '+cur());take(items);u.tokens-=tk;cfResolve(g,{user:u,items,tokens:tk,value:jv});return{ok:1,id:g.id}}
  if(a==='cfbot'){const g=db.cf.open.find(x=>x.id===+b.id)||E('Game already taken');if(g.c.id!==u.id)E('Only the creator can call BloxRushBot');
   cfResolve(g,{user:null,items:{},tokens:g.value,value:g.value});return{ok:1,id:g.id}}
